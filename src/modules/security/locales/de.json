@@ -1,7 +1,6 @@
 {
   "title": "Sicherheit",
   "nav": "Sicherheit",
-  "kicker": "Verwalten",
   "subtitle": "Verwundbare Abhängigkeiten, Code-Befunde und geleakte Secrets in deinen Repositories — und die Schalter, die sie finden.",
   "meta": {
     "repos_one": "{{count}} Repo",

@@ -53,7 +53,7 @@ export function PeopleView({ people }: { people: Person[] }) {
                   return (
                     <span key={r} className={cn("flex items-center gap-0.5", n === 0 && "opacity-25")}>
                       <RoleCell role={r} size={16} />
-                      <span className="num w-5 text-[10.5px] text-dim">{n}</span>
+                      <span className="num w-5 text-[11px] text-dim">{n}</span>
                     </span>
                   );
                 })}
@@ -72,7 +72,7 @@ export function PeopleView({ people }: { people: Person[] }) {
             className="absolute bottom-4 left-3 z-20 flex items-center gap-1.5 rounded-[var(--radius)] border border-line-strong bg-surface py-1.5 pr-1.5 pl-3 shadow-[var(--shadow)]"
           >
             <span className="num mr-1 flex items-center gap-2 text-[12px]">
-              <span className="flex h-5 min-w-5 items-center justify-center rounded-[3px] bg-accent px-1 text-accent-fg">{picked.length}</span>
+              <span className="flex h-5 min-w-5 items-center justify-center rounded-[var(--radius-sm)] bg-accent px-1 text-accent-fg">{picked.length}</span>
               <span className="annot">{t("selected")}</span>
             </span>
             <Button

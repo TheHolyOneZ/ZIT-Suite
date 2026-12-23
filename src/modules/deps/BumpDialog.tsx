@@ -108,7 +108,6 @@ export function BumpDialog({
       open
       onClose={running ? () => undefined : onClose}
       width={680}
-      kicker={t("title")}
       title={t("bump.title", { name: pkg.name })}
       footer={
         <>
@@ -169,12 +168,12 @@ export function BumpDialog({
                   />
                 )}
                 <span className="min-w-0 flex-1">
-                  <span className="num block truncate">{u.repo}</span>
-                  <span className="num block truncate text-[11px] text-faint">
+                  <span className="font-mono block truncate">{u.repo}</span>
+                  <span className="font-mono block truncate text-[11px] text-faint">
                     {u.path} · {u.manager}
                   </span>
                 </span>
-                <span className="num text-[11.5px] text-dim">{u.spec}</span>
+                <span className="font-mono text-[11.5px] text-dim">{u.spec}</span>
                 {st?.note && (
                   <span
                     className={cn(

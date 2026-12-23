@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { PlanFile } from "@/core/ipc";
-import { buildTree, defaultPicks, suggestMessage, tickState, toggle } from "./model";
+import {
+  buildTree,
+  countPicked,
+  defaultPicks,
+  suggestMessage,
+  tickState,
+  toggle,
+  visibleRows,
+} from "./model";
 
 const f = (rel: string, state: PlanFile["state"], size = 10): PlanFile => ({ rel, state, size });
 const files = [
@@ -28,11 +36,19 @@ describe("upload model", () => {
     const t = buildTree(files);
     const src = t.children[0];
     let picked = defaultPicks(files);
-    expect(tickState(src, picked)).toBe("some");
+    expect(tickState(src, countPicked(picked))).toBe("some");
     picked = toggle(picked, src, true);
-    expect(tickState(src, picked)).toBe("all");
+    expect(tickState(src, countPicked(picked))).toBe("all");
     picked = toggle(picked, src, false);
-    expect(tickState(t, picked)).toBe("none");
+    expect(tickState(t, countPicked(picked))).toBe("none");
+  });
+
+  it("lists only the rows of open folders", () => {
+    const t = buildTree(files);
+    const names = (open: (d: number) => boolean) =>
+      visibleRows(t, (_, d) => open(d)).map((r) => `${r.depth}:${r.node.path}`);
+    expect(names(() => false)).toEqual(["0:src", "0:README.md"]);
+    expect(names((d) => d < 1)).toEqual(["0:src", "1:src/lib", "1:src/a.ts", "1:src/c.ts", "0:README.md"]);
   });
 
   it("suggests a commit message from the picked files", () => {

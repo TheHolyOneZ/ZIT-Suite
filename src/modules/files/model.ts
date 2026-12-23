@@ -20,8 +20,12 @@ export interface FileEntry {
   status: "new" | "edit" | "delete" | "rename" | null;
 }
 
+const byPath = new Intl.Collator();
+const byName = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+
 export function effectiveFiles(items: TreeItem[], staged: StagedMap): FileEntry[] {
   const moved = new Set(Object.values(staged).flatMap((s) => (s.kind === "rename" ? [s.from] : [])));
+  const known = new Map(items.map((i) => [i.path, i]));
   const out: FileEntry[] = [];
   for (const i of items) {
     if (i.kind !== "blob" || moved.has(i.path)) continue;
@@ -38,7 +42,7 @@ export function effectiveFiles(items: TreeItem[], staged: StagedMap): FileEntry[
     });
   }
   for (const [path, s] of Object.entries(staged)) {
-    if (s.kind === "new" || (s.kind === "upload" && !items.some((i) => i.path === path)))
+    if (s.kind === "new" || (s.kind === "upload" && !known.has(path)))
       out.push({
         path,
         name: path.split("/").pop()!,
@@ -49,7 +53,7 @@ export function effectiveFiles(items: TreeItem[], staged: StagedMap): FileEntry[
         status: "new",
       });
     if (s.kind === "rename") {
-      const src = items.find((i) => i.path === s.from);
+      const src = known.get(s.from);
       out.push({
         path,
         name: path.split("/").pop()!,
@@ -61,7 +65,7 @@ export function effectiveFiles(items: TreeItem[], staged: StagedMap): FileEntry[
       });
     }
   }
-  return out.sort((a, b) => a.path.localeCompare(b.path));
+  return out.sort((a, b) => byPath.compare(a.path, b.path));
 }
 
 export interface Node {
@@ -76,6 +80,7 @@ export interface Node {
 
 export function buildTree(files: FileEntry[], filter = ""): Node {
   const root: Node = { name: "", path: "", dir: true, children: [], changed: false };
+  const dirs = new Map<string, Node>();
   const q = filter.trim().toLowerCase();
   for (const f of files) {
     if (q && !f.path.toLowerCase().includes(q)) continue;
@@ -83,15 +88,17 @@ export function buildTree(files: FileEntry[], filter = ""): Node {
     let cur = root;
     const chain = [root];
     for (let i = 0; i < parts.length - 1; i++) {
-      let next = cur.children.find((c) => c.dir && c.name === parts[i]);
+      const path = cur.path ? `${cur.path}/${parts[i]}` : parts[i];
+      let next = dirs.get(path);
       if (!next) {
         next = {
           name: parts[i],
-          path: parts.slice(0, i + 1).join("/"),
+          path,
           dir: true,
           children: [],
           changed: false,
         };
+        dirs.set(path, next);
         cur.children.push(next);
       }
       cur = next;
@@ -101,15 +108,28 @@ export function buildTree(files: FileEntry[], filter = ""): Node {
     if (f.status) chain.forEach((n) => (n.changed = true));
   }
   const sort = (n: Node) => {
-    n.children.sort(
-      (a, b) =>
-        Number(b.dir) - Number(a.dir) ||
-        a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }),
-    );
+    n.children.sort((a, b) => Number(b.dir) - Number(a.dir) || byName.compare(a.name, b.name));
     n.children.forEach(sort);
   };
   sort(root);
   return root;
+}
+
+export interface TreeRow {
+  node: Node;
+  depth: number;
+}
+
+export function visibleRows(root: Node, isOpen: (node: Node, depth: number) => boolean): TreeRow[] {
+  const out: TreeRow[] = [];
+  const walk = (n: Node, depth: number) => {
+    for (const c of n.children) {
+      out.push({ node: c, depth });
+      if (c.dir && isOpen(c, depth)) walk(c, depth + 1);
+    }
+  };
+  walk(root, 0);
+  return out;
 }
 
 export function toChanges(staged: StagedMap): Change[] {

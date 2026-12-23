@@ -353,11 +353,11 @@ function TriageButton({
     <button
       {...p}
       type="button"
-      className="flex h-7 w-[118px] items-center gap-1.5 rounded-[3px] px-1.5 text-left text-dim hover:bg-surface-2 hover:text-text cursor-default"
+      className="flex h-7 w-[118px] items-center gap-1.5 rounded-[var(--radius-sm)] px-1.5 text-left text-dim hover:bg-surface-2 hover:text-text cursor-default"
     >
       <Icon size={13} />
       <span className="annot !text-dim flex-1">{label}</span>
-      <span className="num text-[9.5px] text-faint">{kbd}</span>
+      <span className="num text-[11px] text-faint">{kbd}</span>
     </button>
   );
 }
@@ -422,7 +422,7 @@ function CommentCard({
             />
             <button
               onClick={del.onClick}
-              className="flex h-6 items-center gap-1 rounded-[3px] px-1.5 text-faint hover:text-danger cursor-default"
+              className="flex h-6 items-center gap-1 rounded-[var(--radius-sm)] px-1.5 text-faint hover:text-danger cursor-default"
               aria-label={t("detail.deleteComment")}
             >
               <Trash2 size={13} />

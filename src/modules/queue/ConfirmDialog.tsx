@@ -89,7 +89,6 @@ export function ConfirmDialog() {
     <Dialog
       open={!!request}
       onClose={close}
-      kicker={t("confirm.kicker")}
       title={t("confirm.title", { count: request?.length ?? 0 })}
       width={640}
       footer={

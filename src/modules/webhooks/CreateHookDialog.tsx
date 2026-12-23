@@ -50,7 +50,6 @@ export function CreateHookDialog() {
       open={!!req}
       onClose={close}
       width={940}
-      kicker={t("title")}
       title={req?.config ? t("create.copyTitle") : t("create.title")}
       footer={
         <>

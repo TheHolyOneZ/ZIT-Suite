@@ -1,7 +1,6 @@
 {
   "title": "Inbox",
   "nav": "Inbox",
-  "kicker": "Manage",
   "subtitle": "Your GitHub notifications — what needs you first.",
   "refresh": "Refresh",
   "readAll": "Mark all read",

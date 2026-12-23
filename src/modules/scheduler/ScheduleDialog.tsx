@@ -141,7 +141,6 @@ export function ScheduleDialog({ schedule, onClose }: { schedule: Schedule | nul
       open
       onClose={onClose}
       width={860}
-      kicker={t("title")}
       title={schedule ? t("edit.title", { name: schedule.name }) : t("edit.new")}
       footer={
         <>
@@ -397,7 +396,7 @@ export function ScheduleDialog({ schedule, onClose }: { schedule: Schedule | nul
             />
           )}
           <div className="rounded-[var(--radius)] border border-line p-2.5">
-            <div className="annot mb-1 !text-[9.5px]">{t("target.now", { count: matches.length })}</div>
+            <div className="annot mb-1">{t("target.now", { count: matches.length })}</div>
             <div className="num max-h-[150px] space-y-0.5 overflow-y-auto text-[11.5px] text-dim">
               {matches.slice(0, 40).map((r) => (
                 <div key={r} className="truncate">

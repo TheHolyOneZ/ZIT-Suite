@@ -41,7 +41,6 @@ export function CleanupDialog() {
     <Dialog
       open={open}
       onClose={close}
-      kicker={t("cleanup.kicker")}
       title={t("cleanup.title")}
       width={680}
       footer={

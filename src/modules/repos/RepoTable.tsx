@@ -108,7 +108,7 @@ function SortHeader({
     <button
       onClick={() => set({ sort: { key: sortKey, dir: active && sort.dir === "desc" ? "asc" : "desc" } })}
       className={cn(
-        "flex items-center gap-1 uppercase cursor-default hover:text-text",
+        "flex items-center gap-1 cursor-default hover:text-text",
         align === "right" && "justify-end",
         active && "text-accent",
       )}

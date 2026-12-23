@@ -7,7 +7,7 @@ export function StatusSegment({ children, onClick, title, className }: { childre
     <Tag
       onClick={onClick}
       title={title}
-      className={cn("flex h-full items-center gap-1.5 border-l border-line px-3 whitespace-nowrap", onClick && "hover:bg-surface-2 hover:text-text cursor-default", className)}
+      className={cn("flex h-[26px] w-full items-center gap-1.5 rounded-[var(--radius)] px-2 whitespace-nowrap", onClick && "hover:bg-surface-2 hover:text-text cursor-default", className)}
     >
       {children}
     </Tag>

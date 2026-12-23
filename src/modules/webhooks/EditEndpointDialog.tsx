@@ -42,7 +42,7 @@ export function EditEndpointDialog() {
       open={!!key && !!e}
       onClose={close}
       width={620}
-      kicker={e?.host}
+      context={e?.host}
       title={t("edit.title")}
       footer={
         <>

@@ -22,7 +22,9 @@
     },
     "breadcrumb": "Blattpfad",
     "searchOrRun": "Suchen oder Befehl ausführen…",
-    "backTo": "Zurück zu {{title}}"
+    "backTo": "Zurück zu {{title}}",
+    "collapseSidebar": "Seitenleiste einklappen",
+    "expandSidebar": "Seitenleiste ausklappen"
   },
   "theme": {
     "system": "System",

@@ -173,8 +173,8 @@ impl QueueAction {
             Delete => repos::delete(c, repo).await,
             Archive => repos::set_archived(c, repo, true).await,
             Unarchive => repos::set_archived(c, repo, false).await,
-            SetPrivate => repos::set_private(c, repo, true).await,
-            SetPublic => repos::set_private(c, repo, false).await,
+            SetPrivate => repos::set_private(c, repo, true).await.map(drop),
+            SetPublic => repos::set_private(c, repo, false).await.map(drop),
             IssueClose { number, reason } => {
                 let reason = match reason {
                     CloseReason::Completed => "completed",

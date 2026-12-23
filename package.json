@@ -1,7 +1,7 @@
 {
   "name": "zit-suite",
   "private": true,
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Free, open-source GitHub desktop app for Linux and Windows: manage every repository at once — bulk actions with dry run, cross-repo issues & pull requests, Actions CI board, releases, security, insights and built-in Git.",
   "author": {
     "name": "TheHolyOneZ",
@@ -50,7 +50,7 @@
     "@codemirror/search": "^6.7.2",
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.43.13",
-    "@fontsource-variable/inter-tight": "^5.3.0",
+    "@fontsource-variable/hanken-grotesk": "^5.3.1",
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
     "@lezer/highlight": "^1.2.5",
     "@tanstack/react-query": "^5.104.1",

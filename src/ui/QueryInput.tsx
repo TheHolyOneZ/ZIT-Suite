@@ -52,7 +52,7 @@ export function QueryInput({
             <RotateCcw size={12} />
           </button>
         )}
-        <kbd className="num text-[10px] text-faint">/</kbd>
+        <kbd className="num text-[11px] text-faint">/</kbd>
       </form>
       {right}
     </div>

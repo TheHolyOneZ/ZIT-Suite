@@ -7,6 +7,30 @@ Precompiled installers for every version are available **only** on the official 
 
 ---
 
+## [0.2.2] — 2026-12-23
+
+This one is about speed. ZIT-Suite no longer slows down your PC, and it got a new look.
+
+### Fixed
+- **The app made the whole PC lag when a project had many changed files.** Home checked every project every 2 seconds, and after moving or deleting a big folder it compared every deleted file with every new one. One check could take over 5 seconds of full CPU, so it never stopped. Checks are now about 10 times faster in that case, only one or two run at a time, and big projects rest longer between checks.
+- **Home froze when a project had hundreds or thousands of changes.** The list now only draws the rows you can see. A project with 100,000 changed files opens as fast as a small one.
+- **Upload froze the window while it looked through a folder.** It now works in the background, no longer walks through node_modules and build folders, and ticking files is instant with thousands of them.
+- **Files & Editor** stays fast in very big repositories.
+- **A renamed file was only half saved.** *Save version* recorded that the old file was gone but left out the new one until the next save. Both are saved together now, and the list shows the new name.
+- A file you unticked could still be saved if it was staged with another Git tool. It stays unsaved now.
+
+### Added
+- **Search in Home.** Find a project by its name, folder or GitHub repository. Press `/` to jump there and Enter to open the first match.
+- **Make public / Make private right in Home**, on every project and inside it. The first click tells you what happens, the second one does it. No more looking up the repository first.
+- **Home points out big folders.** If a folder like node_modules brings in hundreds of new files, one click keeps it off GitHub.
+- **Home shows the way of your work**: your folder, your saved versions, GitHub, and what is still waiting in between.
+
+### Changed
+- **New design.** A sidebar with names instead of a bar of small icons at the bottom (it folds to icons), calmer colors, a new font, bigger text, and a cleaner light theme.
+- Messages show up at the top right, so they no longer cover the save and upload buttons.
+
+---
+
 ## [0.2.1] — 2026-10-19
 
 ### Fixed
@@ -46,6 +70,7 @@ First public release — a ground-up rebuild of ZRepoManager.
 - **Safety** — token in the OS keychain, persistent queue with real dry run and grace countdown, typed confirmation for deletes and transfers, no force pushes, secrets sealed on-device, no telemetry
 - **Workbench** — command palette, keyboard-first, light / dark / system theme, accent colors, English and German, tray icon and start at login, Linux and Windows
 
+[0.2.2]: https://zsync.eu/zit-suite/
 [0.2.1]: https://zsync.eu/zit-suite/
 [0.2.0]: https://zsync.eu/zit-suite/
 [0.1.0]: https://zsync.eu/zit-suite/

@@ -4,7 +4,7 @@ import { events } from "@/core/ipc";
 import { errorMessage, errorDetail } from "@/core/errors";
 import { queryClient } from "@/core/query";
 import { toast } from "@/core/store/toasts";
-import { homeKey, refreshAll, refreshLocal } from "./api";
+import { homeKey, refreshAll, refreshFiles, refreshLocal } from "./api";
 import type { Workspace } from "@/core/ipc";
 
 export function HomeSync() {
@@ -12,7 +12,9 @@ export function HomeSync() {
   useEffect(() => {
     const name = (id: string) =>
       queryClient.getQueryData<Workspace[]>(homeKey.list)?.find((w) => w.id === id)?.name ?? "";
-    const un1 = events.workspaceChanged.listen(({ payload }) => refreshLocal(payload.id));
+    const un1 = events.workspaceChanged.listen(({ payload }) =>
+      payload.head_moved ? refreshLocal(payload.id) : refreshFiles(payload.id),
+    );
     const un2 = events.workspaceAutoCommit.listen(({ payload: p }) => {
       if (p.commit) {
         toast({

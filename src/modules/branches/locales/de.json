@@ -1,6 +1,5 @@
 {
   "title": "Branches",
-  "kicker": "Build",
   "subtitle": "Jeder Branch: wie weit er vom Standard entfernt ist, gemergt oder veraltet, geschützt, in einem PR — umbenennen, schützen, aufräumen.",
   "pickRepo": "Repository wählen…",
   "start": "Wähle ein Repository",

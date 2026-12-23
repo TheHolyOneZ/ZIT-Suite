@@ -59,7 +59,6 @@ export function QueuePage() {
   return (
     <div className="flex h-full flex-col">
       <PageHeader
-        kicker={t("kicker")}
         title={t("title")}
         meta={
           <>
@@ -131,7 +130,7 @@ export function QueuePage() {
         {items.length === 0 ? (
           <EmptyState icon={<ListChecks size={20} />} title={t("empty.title")} body={t("empty.body")} />
         ) : (
-          <Panel ticks>
+          <Panel>
             <div className="annot grid grid-cols-[24px_minmax(0,1fr)_150px_120px_100px_64px] gap-3 border-b border-line px-4 py-2">
               <span />
               <span>{t("columns.repo")}</span>
@@ -158,7 +157,7 @@ function QueueRow({ item, index }: { item: QueueItem; index: number }) {
   const other = item.account_id !== active ? accounts.find((a) => a.id === item.account_id)?.login : null;
   return (
     <div className="grid grid-cols-[24px_minmax(0,1fr)_150px_120px_100px_64px] items-center gap-3 border-b border-line px-4 py-2.5 text-[12.5px] last:border-0">
-      <span className="num text-[10.5px] text-faint">{String(index).padStart(2, "0")}</span>
+      <span className="num text-[11px] text-faint">{String(index).padStart(2, "0")}</span>
       <div className="min-w-0">
         {detail && <div className="num truncate">{detail}</div>}
         <div className={`num truncate ${detail ? "text-[11.5px] text-faint" : ""}`}>{item.repo}</div>

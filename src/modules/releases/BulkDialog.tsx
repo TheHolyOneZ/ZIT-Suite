@@ -116,7 +116,6 @@ export function BulkDialog({
       open
       onClose={running ? () => undefined : onClose}
       width={760}
-      kicker={t("title")}
       title={t("bulk.title", { count: plans.length })}
       footer={
         <>

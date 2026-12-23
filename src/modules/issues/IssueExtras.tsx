@@ -88,7 +88,7 @@ export function Reactions({ repo, target, known }: { repo: string; target: strin
             {REACTIONS.map((r) => (
               <button
                 key={r.content}
-                className="size-8 cursor-default rounded-[3px] text-[16px] hover:bg-surface-2"
+                className="size-8 cursor-default rounded-[var(--radius-sm)] text-[16px] hover:bg-surface-2"
                 onClick={() => (close(), void toggle(r.content))}
                 title={r.content}
               >
@@ -208,7 +208,7 @@ function TransferDialog({ issue, nodeId, onClose }: { issue: Issue; nodeId: stri
       open
       onClose={onClose}
       width={520}
-      kicker={`${issue.repo} #${issue.number}`}
+      context={`${issue.repo} #${issue.number}`}
       title={t("extras.transferTitle")}
       footer={
         <>

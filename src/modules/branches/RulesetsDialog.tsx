@@ -37,7 +37,7 @@ export function RulesetsDialog({ repo, onClose }: { repo: string; onClose: () =>
   const list = useRulesets(repo);
   const [editing, setEditing] = useState<Ruleset | "new" | null>(null);
   return (
-    <Dialog open onClose={onClose} kicker={repo} title={t("rulesets.title")} width={680}>
+    <Dialog open onClose={onClose} context={repo} title={t("rulesets.title")} width={680}>
       {editing ? (
         <Editor repo={repo} ruleset={editing === "new" ? null : editing} onBack={() => setEditing(null)} />
       ) : (
@@ -221,7 +221,7 @@ function Form({
             value={include}
             onChange={(e) => setInclude(e.target.value)}
             rows={3}
-            className="num w-full rounded-[var(--radius)] border border-line-strong bg-surface px-2 py-1.5 text-[12px] outline-none focus:border-accent"
+            className="font-mono w-full rounded-[var(--radius)] border border-line-strong bg-surface px-2 py-1.5 text-[12px] outline-none focus:border-accent"
           />
           <p className="mt-1 text-[11px] text-faint">{t("rulesets.patternHint")}</p>
         </div>

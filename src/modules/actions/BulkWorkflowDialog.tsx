@@ -106,7 +106,6 @@ export function BulkWorkflowDialog({ onClose }: { onClose: () => void }) {
       open
       onClose={running ? () => undefined : onClose}
       width={1000}
-      kicker={t("title")}
       title={t("bulkWf.title")}
       footer={
         <>

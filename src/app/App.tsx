@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { MotionConfig } from "framer-motion";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { queryClient } from "@/core/query";
@@ -43,7 +44,7 @@ function Gate() {
     return (
       <div className="flex h-full flex-col">
         <BareTitleBar />
-        <div className="blueprint-grid flex min-h-0 flex-1 flex-col items-center justify-center gap-4">
+        <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4">
           <Logo size={40} />
           <div className="w-40">{error ? <span className="text-danger">{errorMessage(error)}</span> : <Plotter />}</div>
           <span className="annot">{t("shell.booting")}</span>
@@ -77,8 +78,10 @@ export function App() {
   useApplyTheme();
   return (
     <QueryClientProvider client={queryClient}>
-      <Gate />
-      <ResizeEdges />
+      <MotionConfig reducedMotion="user">
+        <Gate />
+        <ResizeEdges />
+      </MotionConfig>
     </QueryClientProvider>
   );
 }

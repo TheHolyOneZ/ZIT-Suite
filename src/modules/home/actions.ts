@@ -9,6 +9,8 @@ import { useHomeUi } from "./store";
 
 type Busy = "save" | "upload" | "latest" | "check" | null;
 
+export type WorkspaceActions = ReturnType<typeof useWorkspaceActions>;
+
 export function useWorkspaceActions(ws: Workspace) {
   const { t } = useTranslation(["home", "common"]);
   const [busy, setBusy] = useState<Busy>(null);
@@ -25,9 +27,13 @@ export function useWorkspaceActions(ws: Workspace) {
     }
   };
 
-  const save = (message: string, paths: string[] | null, upload: boolean) =>
+  const save = (
+    message: string,
+    { paths, except }: { paths: string[] | null; except: string[] },
+    upload: boolean,
+  ) =>
     run("save", async () => {
-      const r = await unwrap(commands.wsCommit(ws.id, paths, message, upload && !!ws.push_repo));
+      const r = await unwrap(commands.wsCommit(ws.id, paths, except, message, upload && !!ws.push_repo));
       if (r.push_error)
         toast({
           kind: "warning",

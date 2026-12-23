@@ -61,7 +61,7 @@ export function MarkdownEditor({
         <button type="button" className={tabCls(tab === "preview")} onClick={() => setTab("preview")}>
           {t("markdown.preview")}
         </button>
-        <span className="ml-auto pr-2 text-[10.5px] text-faint">{t("markdown.hint")}</span>
+        <span className="ml-auto pr-2 text-[11px] text-faint">{t("markdown.hint")}</span>
       </div>
       {tab === "write" ? (
         <textarea
@@ -77,7 +77,7 @@ export function MarkdownEditor({
               onSubmit();
             }
           }}
-          className="num block w-full resize-y bg-transparent px-3 py-2 text-[12.5px] leading-relaxed text-text outline-none placeholder:text-faint"
+          className="font-mono block w-full resize-y bg-transparent px-3 py-2 text-[12.5px] leading-relaxed text-text outline-none placeholder:text-faint"
         />
       ) : (
         <div className="min-h-[96px] px-3 py-2">

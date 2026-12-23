@@ -60,7 +60,7 @@ export function CommitRow({
         </div>
       </div>
       {!mark && (
-        <span className="text-[10.5px] text-faint">
+        <span className="text-[11px] text-faint">
           {onGitHub ? t("history.uploaded") : t("history.local")}
         </span>
       )}
@@ -73,7 +73,7 @@ export function CommitRow({
           {c.short}
         </button>
       ) : (
-        <span className="num text-[11px] text-faint">{c.short}</span>
+        <span className="font-mono text-[11px] text-faint">{c.short}</span>
       )}
     </div>
   );

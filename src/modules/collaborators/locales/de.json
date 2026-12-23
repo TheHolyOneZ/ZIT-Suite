@@ -1,6 +1,5 @@
 {
   "title": "Mitwirkende",
-  "kicker": "Manage / Zugriff",
   "subtitle": "Wer auf welches Repository zugreifen kann — über alles, was du administrierst.",
   "meta": {
     "repos_one": "{{count}} Repo gescannt",
@@ -97,7 +96,6 @@
   },
   "grant": {
     "button": "Zugriff gewähren",
-    "kicker": "Massen-Zugriff",
     "titleAdd": "Zugriff gewähren",
     "titleRemove": "Zugriff entziehen",
     "add": "Gewähren",

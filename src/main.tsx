@@ -1,6 +1,6 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import "@fontsource-variable/inter-tight";
+import "@fontsource-variable/hanken-grotesk";
 import "@fontsource-variable/jetbrains-mono";
 import "./core/theme/tokens.css";
 import { detectLanguage, initI18n } from "./core/i18n";

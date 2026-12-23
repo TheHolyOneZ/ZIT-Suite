@@ -94,7 +94,7 @@ pub struct AuditCache {
     pub repos: Vec<String>,
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn audit_cache(app: AppHandle) -> AppResult<AuditCache> {
     let root = root(&app)?;
@@ -104,7 +104,7 @@ pub fn audit_cache(app: AppHandle) -> AppResult<AuditCache> {
     Ok(AuditCache { bytes: audit::dir_size(&root) as f64, repos })
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn audit_cache_clear(app: AppHandle, repo: Option<String>) -> AppResult<()> {
     let root = root(&app)?;

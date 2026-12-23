@@ -10,26 +10,38 @@ export interface UNode {
   children: UNode[];
 }
 
+const byName = new Intl.Collator();
+
+function parents(path: string): string[] {
+  const out = [""];
+  for (let i = path.indexOf("/"); i >= 0; i = path.indexOf("/", i + 1)) out.push(path.slice(0, i));
+  return out;
+}
+
 export function buildTree(files: PlanFile[]): UNode {
   const root: UNode = { name: "", path: "", dir: true, size: 0, state: null, files: [], children: [] };
+  const dirs = new Map<string, UNode>([["", root]]);
+  const folder = (path: string): UNode => {
+    const known = dirs.get(path);
+    if (known) return known;
+    const cut = path.lastIndexOf("/");
+    const node: UNode = {
+      name: path.slice(cut + 1),
+      path,
+      dir: true,
+      size: 0,
+      state: null,
+      files: [],
+      children: [],
+    };
+    dirs.set(path, node);
+    folder(cut < 0 ? "" : path.slice(0, cut)).children.push(node);
+    return node;
+  };
   for (const f of files) {
-    const parts = f.rel.split("/");
-    let cur = root;
-    cur.files.push(f.rel);
-    cur.size += f.size;
-    for (let i = 0; i < parts.length - 1; i++) {
-      const path = parts.slice(0, i + 1).join("/");
-      let next = cur.children.find((c) => c.dir && c.path === path);
-      if (!next) {
-        next = { name: parts[i], path, dir: true, size: 0, state: null, files: [], children: [] };
-        cur.children.push(next);
-      }
-      next.files.push(f.rel);
-      next.size += f.size;
-      cur = next;
-    }
-    cur.children.push({
-      name: parts[parts.length - 1],
+    const cut = f.rel.lastIndexOf("/");
+    folder(cut < 0 ? "" : f.rel.slice(0, cut)).children.push({
+      name: f.rel.slice(cut + 1),
       path: f.rel,
       dir: false,
       size: f.size,
@@ -37,9 +49,14 @@ export function buildTree(files: PlanFile[]): UNode {
       files: [f.rel],
       children: [],
     });
+    for (const dir of parents(f.rel)) {
+      const node = dirs.get(dir)!;
+      node.files.push(f.rel);
+      node.size += f.size;
+    }
   }
   const sort = (n: UNode) => {
-    n.children.sort((a, b) => Number(b.dir) - Number(a.dir) || a.name.localeCompare(b.name));
+    n.children.sort((a, b) => Number(b.dir) - Number(a.dir) || byName.compare(a.name, b.name));
     n.children.forEach(sort);
   };
   sort(root);
@@ -49,9 +66,35 @@ export function buildTree(files: PlanFile[]): UNode {
 export const defaultPicks = (files: PlanFile[]) =>
   new Set(files.filter((f) => f.state !== "same").map((f) => f.rel));
 
-export function tickState(node: UNode, picked: Set<string>): "all" | "some" | "none" {
-  const n = node.files.filter((f) => picked.has(f)).length;
-  return n === 0 ? "none" : n === node.files.length ? "all" : "some";
+export function countPicked(picked: Iterable<string>): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const rel of picked) {
+    counts.set(rel, 1);
+    for (const dir of parents(rel)) counts.set(dir, (counts.get(dir) ?? 0) + 1);
+  }
+  return counts;
+}
+
+export function tickState(node: UNode, counts: Map<string, number>): "all" | "some" | "none" {
+  const n = counts.get(node.path) ?? 0;
+  return n === 0 ? "none" : n >= node.files.length ? "all" : "some";
+}
+
+export interface URow {
+  node: UNode;
+  depth: number;
+}
+
+export function visibleRows(root: UNode, isOpen: (node: UNode, depth: number) => boolean): URow[] {
+  const out: URow[] = [];
+  const walk = (n: UNode, depth: number) => {
+    for (const c of n.children) {
+      out.push({ node: c, depth });
+      if (c.dir && isOpen(c, depth)) walk(c, depth + 1);
+    }
+  };
+  walk(root, 0);
+  return out;
 }
 
 export function toggle(picked: Set<string>, node: UNode, on: boolean): Set<string> {

@@ -1,7 +1,6 @@
 {
   "title": "Dependencies",
   "nav": "Deps",
-  "kicker": "Build",
   "subtitle": "Every package your repositories depend on — where, at which version, and how far behind the latest release.",
   "scope": {
     "days_one": "Pushed in the last day",

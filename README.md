@@ -12,7 +12,7 @@ Manage hundreds of repositories at once, triage issues and pull requests across 
 **built-in Git** — no terminal, no installed `git` needed.
 
 <p>
-  <a href="https://zsync.eu/zit-suite/#download"><img alt="Version 0.2.1" src="https://img.shields.io/badge/version-0.2.1-FF7A1A?style=for-the-badge&labelColor=0f1115"></a>
+  <a href="https://zsync.eu/zit-suite/#download"><img alt="Version 0.2.2" src="https://img.shields.io/badge/version-0.2.2-FF7A1A?style=for-the-badge&labelColor=0f1115"></a>
   <a href="LICENSE"><img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-FF7A1A?style=for-the-badge&labelColor=0f1115"></a>
   <img alt="Platforms: Linux and Windows" src="https://img.shields.io/badge/platform-Linux%20%7C%20Windows-FF7A1A?style=for-the-badge&labelColor=0f1115">
 </p>
@@ -64,7 +64,7 @@ ZIT-Suite turns those chores into a few clicks:
   <tr>
     <td valign="top"><b>🔐 Safe by design</b><br>Tokens in the <b>OS keychain</b>, typed confirmation for destructive actions, a grace countdown, pushes never forced, secrets sealed on-device.</td>
     <td valign="top"><b>📊 Insight, not noise</b><br>Health scores, tidy checks with one-click fixes, custom rules, traffic history beyond GitHub's 14 days, contributor stats and a code audit.</td>
-    <td valign="top"><b>🎨 A real workbench</b><br>A distinctive blueprint design, light + dark, accent colors, command palette, keyboard-first, English + German, Linux + Windows.</td>
+    <td valign="top"><b>🎨 A real workbench</b><br>A calm, fast interface with a named sidebar, light + dark, accent colors, command palette, keyboard-first, English + German, Linux + Windows.</td>
   </tr>
 </table>
 
@@ -106,7 +106,7 @@ ZIT-Suite turns those chores into a few clicks:
     <td><img src="docs/screenshots/queue.png" alt="Operations queue with history of bulk actions, status and timestamps in the light theme"><br><sub><b>Queue</b> — every bulk action, tracked (light theme)</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/light-theme.png" alt="ZIT-Suite in the light blueprint theme showing the repository list and detail sheet"><br><sub><b>Light theme</b> — "blueprint paper"</sub></td>
+    <td><img src="docs/screenshots/light-theme.png" alt="ZIT-Suite in the light theme showing the repository list and detail sheet"><br><sub><b>Light theme</b></sub></td>
     <td><img src="docs/screenshots/german.png" alt="ZIT-Suite user interface in German (Deutsch)"><br><sub><b>Deutsch</b> — full German translation, one click to switch</sub></td>
   </tr>
 </table>
@@ -121,13 +121,15 @@ Settings). Every tab is a self-contained module; everything bulk or destructive 
 ### 🏗 BUILD
 
 #### Home — Git for people who don't want to learn Git
-- **Workspaces**: any folder on your computer becomes a project card with a one-line status (unsaved changes, not uploaded, new on GitHub, all good)
+- **Workspaces**: any folder on your computer becomes a project with a one-line status (unsaved changes, not uploaded, new on GitHub, all good) and a small track from folder to saved versions to GitHub
+- **Search** your projects, and switch a repository between **public and private** right from the project (asks once more first)
+- **Made for big projects**: 100,000 changed files open as fast as ten, and folders like node_modules are pointed out so you can keep them off GitHub with one click
 - **One-click setup** for a plain folder: `git init`, a suggested `.gitignore`, a new **private** GitHub repo, first version and upload
 - **Save versions** (commit) with a message that follows your selection, **Save & upload** (push), discard per file, secret-file warnings with a one-click "Don't share"
 - **Per-file diff view**, **undo last save** or **"Undo from here"** for several versions at once (while they're only on your computer — your files stay, the next save is one clean commit), **park my changes** (stash) and bring them back
 - **Get latest** (fast-forward or clean merge) with a **conflict helper** — pick *mine* or *theirs* per file
 - **Push target + reference repo**: compare your copy with the original you forked — new on GitHub, not uploaded yet, only in your copy — and bring upstream changes in
-- **Watching** (1 s – 5 min) and **automation**: save every N minutes or after N quiet minutes, optional auto-upload, message templates
+- **Watching** (1 s – 5 min, with longer rests for very big projects) and **automation**: save every N minutes or after N quiet minutes, optional auto-upload, message templates
 - **Files & sharing**: tick what goes to GitHub, "usually not shared" suggestions (dependencies, builds, secrets, OS junk), raw `.gitignore` editor
 - **Branches**: create, safe switch, upload, and **start a pull request** from the branch menu
 - **History** with "uploaded" marks, commits signed with your GitHub noreply identity, **pushes never forced**
@@ -273,7 +275,7 @@ Managing 200 repositories means one wrong click could hurt. ZIT-Suite is built s
 
 ## ✦ Install
 
-> **Version 0.2.1** — Linux and Windows.
+> **Version 0.2.2** — Linux and Windows.
 
 > [!IMPORTANT]
 > **Precompiled installers are only available on the official website: [zsync.eu/zit-suite](https://zsync.eu/zit-suite/#download).**
@@ -285,9 +287,9 @@ Managing 200 repositories means one wrong click could hurt. ZIT-Suite is built s
 
    | System | File | Install |
    |---|---|---|
-   | Windows 10 / 11 (64-bit) | `ZIT-Suite_0.2.1_x64-setup.exe` | run the installer |
-   | Debian, Ubuntu, Linux Mint, Pop!_OS | `ZIT-Suite_0.2.1_amd64.deb` | `sudo apt install ./ZIT-Suite_0.2.1_amd64.deb` |
-   | Fedora, openSUSE, RHEL | `ZIT-Suite-0.2.1-1.x86_64.rpm` | `sudo dnf install ./ZIT-Suite-0.2.1-1.x86_64.rpm` |
+   | Windows 10 / 11 (64-bit) | `ZIT-Suite_0.2.2_x64-setup.exe` | run the installer |
+   | Debian, Ubuntu, Linux Mint, Pop!_OS | `ZIT-Suite_0.2.2_amd64.deb` | `sudo apt install ./ZIT-Suite_0.2.2_amd64.deb` |
+   | Fedora, openSUSE, RHEL | `ZIT-Suite-0.2.2-1.x86_64.rpm` | `sudo dnf install ./ZIT-Suite-0.2.2-1.x86_64.rpm` |
 
    …or [build it yourself from source](#-build-from-source) — the only alternative to the website.
 2. Start ZIT-Suite and sign in with a **GitHub personal access token** (classic) or the device flow.
@@ -343,7 +345,7 @@ cd src-tauri && cargo test && cargo clippy --all-targets -- -D warnings
 | Tests | Vitest + `cargo test`, clippy with `-D warnings`, CI on `ubuntu-latest` and `windows-latest` |
 
 **Modular by design** — every tab is a folder in `src/modules/<id>/` whose `index.ts` default-exports
-`defineModule({...})`. The pillar bar, command palette, shortcuts, status bar and Settings page are all derived
+`defineModule({...})`. The sidebar, command palette, shortcuts, status rows and Settings page are all derived
 from that registry: adding a tab means adding a folder. The Rust side mirrors it with one `github/<area>.rs` and
 one `commands/<area>.rs` per area.
 
@@ -354,7 +356,7 @@ one `commands/<area>.rs` per area.
 
 ```
 src/
-  app/        shell: title block, pillar bar, command palette, sheets
+  app/        shell: title block, sidebar, command palette, sheets
   core/       module registry, i18n, theme, IPC, keyboard, stores
   ui/         design-system primitives
   modules/    one folder per tab (home, repos, issues, pulls, actions, releases, …)
@@ -414,7 +416,7 @@ transferring need the name typed out, and a grace countdown lets you cancel. Not
 <summary><b>How does it handle GitHub's rate limit?</b></summary>
 
 Lists are cached with ETags and conditional requests (answers that didn't change don't count), GraphQL is used
-where one request can replace hundreds, and the remaining budget is always visible in the status bar.
+where one request can replace hundreds, and the remaining budget is always visible in the sidebar.
 </details>
 
 <details>

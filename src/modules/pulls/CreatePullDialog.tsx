@@ -136,7 +136,6 @@ export function CreatePullDialog() {
     <Dialog
       open={open}
       onClose={() => set({ createOpen: false })}
-      kicker={t("create.kicker")}
       title={t("create.title")}
       width={760}
       footer={

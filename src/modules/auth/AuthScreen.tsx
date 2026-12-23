@@ -31,7 +31,7 @@ export function AuthScreen() {
               {t("back")}
             </Button>
           ) : (
-            <span className="annot">{t("sheet")}</span>
+            <span />
           )}
           <LanguageThemeControls />
         </div>
@@ -141,7 +141,7 @@ function DeviceForm() {
     const { code } = state;
     return (
       <div className="space-y-4">
-        <Panel ticks className="flex flex-col items-center gap-3 bg-surface-2 px-4 py-6">
+        <Panel className="flex flex-col items-center gap-3 bg-surface-2 px-4 py-6">
           <div className="annot">{t("device.enterCode")}</div>
           <div className="num text-[30px] font-semibold tracking-[0.18em] text-accent" data-selectable>
             {code.user_code}
@@ -214,47 +214,27 @@ function BrandSheet() {
   const { t } = useTranslation("auth");
   const pillars = [t("pillars.build"), t("pillars.manage"), t("pillars.ship")];
   return (
-    <div className="blueprint-grid relative flex flex-col justify-between overflow-hidden p-10">
+    <div className="flex flex-col justify-between overflow-hidden border-r border-line bg-rail p-10">
       <div className="flex items-center gap-3">
         <Logo size={30} />
         <div>
           <div className="text-[15px] font-semibold tracking-[-0.01em]">ZIT-Suite</div>
-          <div className="annot">v{__APP_VERSION__}</div>
+          <div className="num text-[12px] text-faint">{__APP_VERSION__}</div>
         </div>
       </div>
-
-      <div className="relative">
-
-        <div className="absolute top-0 bottom-0 -left-4 flex flex-col items-center">
-          <span className="h-px w-2 bg-faint" />
-          <span className="w-px flex-1 bg-[var(--line-strong)]" />
-          <span className="h-px w-2 bg-faint" />
-        </div>
+      <div className="text-[clamp(44px,6.4vw,84px)] leading-[1.02] font-semibold tracking-[-0.04em]">
         {pillars.map((p, i) => (
           <motion.div
             key={p}
-            className="flex items-baseline gap-5"
-            initial={{ opacity: 0, x: -12 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.08 * i + 0.1, duration: 0.4, ease: [0.2, 0.8, 0.2, 1] }}
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.07 * i, duration: 0.4, ease: [0.2, 0.8, 0.2, 1] }}
           >
-            <span className="num w-8 text-[12px] text-faint">0{i + 1}</span>
-            <span className="text-[clamp(48px,7vw,92px)] leading-[0.98] font-semibold tracking-[-0.045em]">
-              {p}
-              <span className="text-accent">.</span>
-            </span>
+            {p}
           </motion.div>
         ))}
       </div>
-
-      <div className="flex items-end justify-between gap-6">
-        <p className="max-w-md text-[13px] text-dim">{t("tagline")}</p>
-        <div className="num shrink-0 border border-line-strong px-3 py-2 text-right text-[10.5px] leading-relaxed text-faint uppercase">
-          <div>{t("titleBlock.drawing")} · ZIT-SUITE</div>
-          <div>{t("titleBlock.sheet")} · 01 / AUTH</div>
-          <div>{t("titleBlock.scale")} · 1:1</div>
-        </div>
-      </div>
+      <p className="max-w-md text-[13.5px] text-dim">{t("tagline")}</p>
     </div>
   );
 }

@@ -148,7 +148,7 @@ export function ReleasesView({
 function Stat({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
   return (
     <div>
-      <div className="annot !text-[9.5px]">{label}</div>
+      <div className="annot">{label}</div>
       <div className={mono ? "num text-[15px]" : "num text-[17px]"}>{value}</div>
     </div>
   );
@@ -415,7 +415,7 @@ function TagRow({
       <TagIcon size={12} className="text-faint" />
       <span className="num truncate text-[12.5px]">{name}</span>
       <button
-        className="num cursor-default text-left text-[11px] text-dim hover:text-accent"
+        className="font-mono cursor-default text-left text-[11px] text-dim hover:text-accent"
         onClick={() => void openUrl(`https://github.com/${repo}/commit/${sha}`)}
       >
         {sha.slice(0, 7)}

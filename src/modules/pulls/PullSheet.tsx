@@ -309,7 +309,7 @@ function PullHeader({ pr }: { pr: Pull }) {
         />
         <StatusCell label={t("strip.merge")} {...mergeCell} />
         <div className="border-r border-b border-line px-3 py-2">
-          <div className="annot !text-[9.5px]">{t("strip.diff")}</div>
+          <div className="annot">{t("strip.diff")}</div>
           <div className="num mt-0.5 flex items-center gap-2 text-[12.5px]">
             <span className="text-ok">+{pr.additions}</span>
             <span className="text-danger">−{pr.deletions}</span>
@@ -525,7 +525,7 @@ function BranchChip({ name }: { name: string }) {
     <button
       onClick={() => navigator.clipboard.writeText(name)}
       title={name}
-      className="num flex h-[18px] max-w-[180px] items-center gap-1 truncate rounded-[3px] border border-line-strong bg-surface-2 px-1.5 text-[10.5px] text-text hover:border-accent cursor-default"
+      className="num flex h-[18px] max-w-[180px] items-center gap-1 truncate rounded-[var(--radius-sm)] border border-line-strong bg-surface-2 px-1.5 text-[11px] text-text hover:border-accent cursor-default"
     >
       <GitBranch size={10} className="shrink-0 text-faint" />
       <span className="truncate">{name}</span>
@@ -536,7 +536,7 @@ function BranchChip({ name }: { name: string }) {
 function StatusCell({ label, glyph, tone, text }: { label: string; glyph: Glyph; tone: Tone; text: string }) {
   return (
     <div className="border-r border-b border-line px-3 py-2">
-      <div className="annot !text-[9.5px]">{label}</div>
+      <div className="annot">{label}</div>
       <div className="mt-0.5 flex items-center gap-1.5 text-[12.5px]">
         <Mark glyph={glyph} tone={tone} size={12} />
         <span className="truncate">{text}</span>
@@ -576,7 +576,7 @@ function TriageChip({
           ))}
         </span>
       )}
-      {count ? <span className="num text-[10.5px] text-faint">{count}</span> : null}
+      {count ? <span className="num text-[11px] text-faint">{count}</span> : null}
     </button>
   );
 }
@@ -718,7 +718,7 @@ function Conversation({ pr }: { pr: Pull }) {
                 onClick={() => openFile(c.path)}
                 className="flex w-full cursor-default items-baseline gap-2 border-t border-line px-3 py-1.5 text-left text-[12px] hover:bg-surface-2"
               >
-                <span className="num shrink-0 text-dim">
+                <span className="font-mono shrink-0 text-dim">
                   {c.path.slice(c.path.lastIndexOf("/") + 1)}
                   {c.line != null &&
                     `:${c.start_line && c.start_line !== c.line ? `${c.start_line}–` : ""}${c.line}`}
@@ -890,7 +890,7 @@ function FilesTab({ pr }: { pr: Pull }) {
               <span className="text-text">{f.filename.slice(slash + 1)}</span>
               {f.previous_filename && <span className="text-faint"> ← {f.previous_filename}</span>}
               {perFile.get(f.filename) ? (
-                <span className="ml-2 inline-flex items-center gap-0.5 text-[10.5px] text-accent">
+                <span className="ml-2 inline-flex items-center gap-0.5 text-[11px] text-accent">
                   <MessageSquare size={10} />
                   {perFile.get(f.filename)}
                 </span>
@@ -925,7 +925,7 @@ function CommitsTab({ pr }: { pr: Pull }) {
           <button
             onClick={() => navigator.clipboard.writeText(c.sha)}
             title={c.sha}
-            className="num text-left text-[11.5px] text-accent hover:underline cursor-default"
+            className="font-mono text-left text-[11.5px] text-accent hover:underline cursor-default"
           >
             {c.sha.slice(0, 7)}
           </button>

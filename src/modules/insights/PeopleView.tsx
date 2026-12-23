@@ -79,7 +79,7 @@ export function PeopleView({ repos }: { repos: Repo[] }) {
         <EmptyState icon={<Users size={20} />} title={t("people.none")} />
       ) : (
         <>
-          <ChartCard kicker={t("people.kicker")} title={t("people.weekly")}>
+          <ChartCard title={t("people.weekly")}>
             <Columns data={weeks} />
           </ChartCard>
           <Panel className="overflow-hidden">
@@ -87,7 +87,7 @@ export function PeopleView({ repos }: { repos: Repo[] }) {
               {(["who", "commits", "trend", "added", "removed", "active"] as const).map((c, i) => (
                 <span
                   key={c}
-                  className={i === 0 || i === 2 ? "annot !text-[9.5px]" : "annot text-right !text-[9.5px]"}
+                  className={i === 0 || i === 2 ? "annot" : "annot text-right"}
                 >
                   {t(`people.col.${c}`)}
                 </span>

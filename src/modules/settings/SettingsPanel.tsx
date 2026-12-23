@@ -14,8 +14,8 @@ export function SettingsIndex() {
     { id: "about", label: t("sections.about.title") },
   ];
   return (
-    <nav className="flex shrink-0 items-stretch overflow-x-auto border-b border-line bg-surface px-4">
-      {items.map((it, i) => (
+    <nav className="flex shrink-0 items-stretch overflow-x-auto border-b border-line px-3">
+      {items.map((it) => (
         <button
           key={it.id}
           onClick={() => go(it.id)}
@@ -24,7 +24,6 @@ export function SettingsIndex() {
             section === it.id ? "text-text" : "text-dim hover:text-text",
           )}
         >
-          <span className="num text-[10px] text-faint">{String(i + 1).padStart(2, "0")}</span>
           {it.label}
           <span
             className={cn(

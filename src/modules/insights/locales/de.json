@@ -1,7 +1,6 @@
 {
   "title": "Insights",
   "nav": "Insights",
-  "kicker": "Verwalten",
   "includeArchived_one": "Archivierte einbeziehen ({{count}})",
   "includeArchived_other": "Archivierte einbeziehen ({{count}})",
   "subtitle_one": "{{count}} deiner Repositories — was da ist, was Aufmerksamkeit braucht, wer reinschaut.",
@@ -29,19 +28,12 @@
     "split": "{{pub}} öffentlich · {{priv}} privat"
   },
   "chart": {
-    "distribution": "Verteilung",
     "languages": "Hauptsprachen",
-    "health": "Zustand",
     "lifecycle": "Lebenszyklus",
-    "history": "Verlauf",
     "created": "Angelegt pro Jahr",
-    "activity": "Aktivität",
     "lastPush": "Letzter Push pro Monat (24 Monate)",
-    "attention": "Beachtung",
     "topStarred": "Meiste Sterne",
-    "weight": "Gewicht",
     "biggest": "Größte Repositories",
-    "taxonomy": "Einordnung",
     "topics": "Häufigste Themen"
   },
   "health": {
@@ -160,7 +152,6 @@
     "visitorDays_other": "{{count}} Besuchertage"
   },
   "custom": {
-    "kicker": "Insights · Prüfungen",
     "new": "Neue Regel",
     "newHint": "Eigene Prüfung: Bedingungen auf Repo-Daten, optional mit Sammel-Korrektur",
     "edit": "Regel bearbeiten",
@@ -223,7 +214,6 @@
     }
   },
   "people": {
-    "kicker": "Letzte 52 Wochen",
     "weekly": "Commits pro Woche, alle",
     "reload": "Neu laden",
     "hint": "Aus GitHubs Mitwirkenden-Statistik (Standard-Branch, ohne Merges).",

@@ -133,7 +133,7 @@ export function AboutTab({ ws, repo }: { ws: Workspace; repo: string }) {
             onChange={(e) => set({ topicsText: e.target.value })}
             placeholder={t("about.topicsPlaceholder")}
             spellCheck={false}
-            className="num w-full resize-y rounded-[var(--radius)] border border-line-strong bg-surface px-2.5 py-2 text-[12.5px] outline-none focus:border-accent"
+            className="font-mono w-full resize-y rounded-[var(--radius)] border border-line-strong bg-surface px-2.5 py-2 text-[12.5px] outline-none focus:border-accent"
           />
           <p className="mt-1 text-[11.5px] text-faint">{t("about.topicsHint")}</p>
           {topics.length > 0 && (
@@ -199,8 +199,7 @@ export function AboutTab({ ws, repo }: { ws: Workspace; repo: string }) {
         </div>
       </div>
 
-
-      <Panel ticks className="h-fit p-4">
+      <Panel className="h-fit p-4">
         <div className="annot mb-2">{t("about.preview")}</div>
         <div className="text-[14px] font-semibold">{t("about.aboutTitle")}</div>
         <p className="mt-1.5 text-[13px] text-dim">

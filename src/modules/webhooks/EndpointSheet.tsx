@@ -63,7 +63,7 @@ export function EndpointSheet({ params }: { params: SheetParams }) {
             onClick={() => navigator.clipboard.writeText(e.url)}
           />
         </div>
-        <div className="num truncate text-[12px] text-faint">{e.path || "/"}</div>
+        <div className="font-mono truncate text-[12px] text-faint">{e.path || "/"}</div>
         <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-dim">
           <span>{t("endpoint.onRepos", { count: repos.length })}</span>
           <StateSpread states={e.states} />

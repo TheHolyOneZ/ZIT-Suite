@@ -160,6 +160,8 @@ fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
             fl::files_dir,
             fl::files_read_text,
             r::repos_create,
+            r::repos_get,
+            r::repos_set_private,
             r::repos_gitignore_templates,
             r::repos_licenses,
             tray::tray_get_prefs,

@@ -38,7 +38,7 @@ export function SettingsPage() {
 
   return (
     <div className="flex h-full flex-col">
-      <PageHeader kicker={t("kicker")} title={t("title")} meta={t("meta")} />
+      <PageHeader title={t("title")} meta={t("meta")} />
       <SettingsIndex />
       <div
         className="min-h-0 flex-1 overflow-y-auto px-6 py-6"
@@ -85,7 +85,7 @@ function Block({
 }) {
   return (
     <section id={`settings-${id}`} data-section={id} className="scroll-mt-4">
-      <Panel ticks>
+      <Panel>
         <div className="border-b border-line px-5 py-3.5">
           <h2 className="text-[14px] font-semibold">{title}</h2>
           {desc && <p className="mt-0.5 text-[12px] text-dim">{desc}</p>}
@@ -134,7 +134,7 @@ function Appearance() {
               title={t(`appearance.accents.${p.id}`)}
               onClick={() => set({ accent: p.value })}
               className={cn(
-                "flex size-6 items-center justify-center rounded-[3px] border cursor-default",
+                "flex size-6 items-center justify-center rounded-[var(--radius-sm)] border cursor-default",
                 accent === p.value ? "border-text" : "border-transparent",
               )}
               style={{ background: p.value }}
@@ -143,7 +143,7 @@ function Appearance() {
             </button>
           ))}
           <label
-            className="relative ml-1 flex size-6 cursor-default items-center justify-center overflow-hidden rounded-[3px] border border-dashed border-line-strong"
+            className="relative ml-1 flex size-6 cursor-default items-center justify-center overflow-hidden rounded-[var(--radius-sm)] border border-dashed border-line-strong"
             title={t("appearance.custom")}
           >
             <Plus size={12} className="text-dim" />
@@ -361,7 +361,7 @@ function Modules({ onJump }: { onJump: (s: string) => void }) {
           </span>
           <div className="flex-1">
             <div className="text-[13px]">{tDynamic(m.titleKey)}</div>
-            <div className="annot !text-[9.5px]">{t(`common:pillars.${m.pillar}`)}</div>
+            <div className="annot">{t(`common:pillars.${m.pillar}`)}</div>
           </div>
           {m.settings?.length && !disabled.includes(m.id) ? (
             <Button size="sm" variant="ghost" onClick={() => onJump(`module-${m.id}`)}>

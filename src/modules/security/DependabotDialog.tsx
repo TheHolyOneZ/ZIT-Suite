@@ -103,7 +103,6 @@ export function DependabotDialog({ onClose }: { onClose: () => void }) {
       open
       onClose={running ? () => undefined : onClose}
       width={760}
-      kicker={t("title")}
       title={t("dependabot.title")}
       footer={
         <>

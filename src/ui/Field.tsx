@@ -3,7 +3,7 @@ import { Check, Minus, type LucideIcon } from "lucide-react";
 import { cn } from "@/core/cn";
 
 const fieldBase =
-  "h-8 w-full rounded-[var(--radius)] border border-line-strong bg-surface px-2.5 text-[13px] text-text placeholder:text-faint outline-none transition-colors focus:border-accent focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--accent)_16%,transparent)]";
+  "h-8 w-full rounded-[var(--radius)] border border-line-strong bg-surface px-2.5 text-[13px] text-text placeholder:text-faint outline-none transition-colors focus:border-accent focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--accent)_14%,transparent)]";
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   icon?: LucideIcon;
@@ -39,7 +39,7 @@ export function Label({
 }) {
   return (
     <label htmlFor={htmlFor} className="mb-1.5 flex items-baseline justify-between gap-2">
-      <span className="annot !text-dim">{children}</span>
+      <span className="text-[12.5px] font-medium text-dim">{children}</span>
       {hint && <span className="text-[11px] text-faint">{hint}</span>}
     </label>
   );
@@ -75,7 +75,7 @@ export function Checkbox({
     >
       <span
         className={cn(
-          "flex size-3.5 shrink-0 items-center justify-center rounded-[3px] border transition-colors",
+          "flex size-[15px] shrink-0 items-center justify-center rounded-[4px] border transition-colors",
           on
             ? "border-accent bg-accent text-accent-fg"
             : "border-line-strong bg-surface group-hover:border-dim",
@@ -112,14 +112,14 @@ export function Toggle({
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={cn(
-        "relative h-[18px] w-8 shrink-0 rounded-[3px] border transition-colors cursor-default disabled:opacity-40",
+        "relative h-[18px] w-8 shrink-0 rounded-full border transition-colors cursor-default disabled:opacity-40",
         checked ? "border-accent bg-accent" : "border-line-strong bg-surface-3",
       )}
     >
       <span
         className={cn(
-          "absolute top-[2px] size-3 rounded-[2px] transition-all",
-          checked ? "left-[16px] bg-accent-fg" : "left-[2px] bg-dim",
+          "absolute top-[2px] left-[2px] size-3 rounded-full transition-transform",
+          checked ? "translate-x-[14px] bg-accent-fg" : "bg-dim",
         )}
       />
     </button>
@@ -160,10 +160,10 @@ export function Segmented<T extends string>({
           title={o.title}
           onClick={() => onChange(o.value)}
           className={cn(
-            "inline-flex flex-1 items-center justify-center gap-1.5 rounded-[3px] px-2 whitespace-nowrap transition-colors cursor-default",
+            "inline-flex flex-1 items-center justify-center gap-1.5 rounded-[var(--radius-sm)] px-2 whitespace-nowrap transition-colors cursor-default",
             size === "sm" ? "h-6 text-[11.5px]" : "h-7 text-[12.5px]",
             o.value === value
-              ? "bg-surface-3 text-text shadow-[inset_0_-1px_0_var(--accent)]"
+              ? "bg-surface-3 text-text"
               : "text-dim hover:text-text",
           )}
         >

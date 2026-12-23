@@ -10,7 +10,7 @@ export function RoleCell({ role, invited, size = 20, className }: { role: Role; 
   return (
     <span
       title={`${t(`roles.${role}`)}${invited ? ` · ${t("invited")}` : ""}`}
-      className={cn("num inline-flex shrink-0 items-center justify-center rounded-[2px] text-[10px] font-semibold", className)}
+      className={cn("num inline-flex shrink-0 items-center justify-center rounded-[2px] text-[11px] font-semibold", className)}
       style={{
         width: size,
         height: size,

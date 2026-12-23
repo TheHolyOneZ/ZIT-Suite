@@ -69,7 +69,6 @@ export function IssuesPage() {
   return (
     <div className="relative flex h-full flex-col">
       <PageHeader
-        kicker={t("kicker")}
         title={t("title")}
         meta={<span>{t(`tabs.${tab}Hint`)}</span>}
         actions={
@@ -294,7 +293,7 @@ function QueryBar({
             <RotateCcw size={12} />
           </button>
         )}
-        <kbd className="num text-[10px] text-faint">/</kbd>
+        <kbd className="num text-[11px] text-faint">/</kbd>
       </form>
       <span
         className="num shrink-0 text-[11.5px] text-dim"

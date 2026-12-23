@@ -37,7 +37,7 @@ export function TagMenu({ repos, size = "sm" }: { repos: string[]; size?: "sm" |
               n === repos.length ? (
                 <Check size={13} className="text-accent" />
               ) : n > 0 ? (
-                <span className="num text-[10.5px] text-faint">{n}</span>
+                <span className="num text-[11px] text-faint">{n}</span>
               ) : null
             }
           >

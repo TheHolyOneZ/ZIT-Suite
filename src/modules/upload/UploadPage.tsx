@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useState, type Dispatch, type SetStateAction } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { open } from "@tauri-apps/plugin-dialog";
@@ -30,9 +30,19 @@ import {
   Panel,
   Plotter,
   Select,
+  VirtualRows,
 } from "@/ui";
 import { formatBytes } from "@/modules/home/model";
-import { buildTree, defaultPicks, suggestMessage, tickState, toggle, type UNode } from "./model";
+import {
+  buildTree,
+  countPicked,
+  defaultPicks,
+  suggestMessage,
+  tickState,
+  toggle,
+  visibleRows,
+  type UNode,
+} from "./model";
 import { useUpload } from "./store";
 
 const STATE_TONE = { new: "ok", changed: "warn", same: "idle" } as const;
@@ -64,7 +74,7 @@ export function UploadPage() {
   const [message, setMessage] = useState("");
   const [touched, setTouched] = useState(false);
   const [description, setDescription] = useState("");
-  const suggested = suggestMessage(files, picked);
+  const suggested = useMemo(() => suggestMessage(files, picked), [files, picked]);
   useEffect(() => {
     if (!touched) setMessage(suggested);
   }, [suggested, touched]);
@@ -75,10 +85,15 @@ export function UploadPage() {
     return () => void un.then((f) => f());
   }, []);
 
-  const chosen = files.filter((f) => picked.has(f.rel));
-  const bytes = chosen.reduce((n, f) => n + f.size, 0);
-  const counts = { new: 0, changed: 0, same: 0 };
-  for (const f of files) counts[f.state]++;
+  const { chosen, bytes } = useMemo(() => {
+    const chosen = files.filter((f) => picked.has(f.rel));
+    return { chosen, bytes: chosen.reduce((n, f) => n + f.size, 0) };
+  }, [files, picked]);
+  const counts = useMemo(() => {
+    const n = { new: 0, changed: 0, same: 0 };
+    for (const f of files) n[f.state]++;
+    return n;
+  }, [files]);
 
   const upload = async () => {
     if (!plan.data || !chosen.length || !message.trim()) return;
@@ -117,9 +132,9 @@ export function UploadPage() {
 
   return (
     <div className="flex h-full flex-col">
-      <PageHeader kicker={t("kicker")} title={t("title")} meta={<span>{t("subtitle")}</span>} />
-      <div className="grid min-h-0 flex-1 grid-cols-[380px_minmax(0,1fr)]">
-        <div className="space-y-4 overflow-y-auto border-r border-line bg-surface p-4">
+      <PageHeader title={t("title")} meta={<span>{t("subtitle")}</span>} />
+      <div className="grid min-h-0 flex-1 grid-cols-[340px_minmax(0,1fr)]">
+        <div className="space-y-4 overflow-y-auto border-r border-line p-5">
           <div>
             <Label>{t("repo")}</Label>
             <RepoPicker
@@ -171,14 +186,14 @@ export function UploadPage() {
                   <button
                     key={`${r.repo}|${r.branch}|${r.folder}|${r.into}`}
                     onClick={() => (setResult(null), s.set(r))}
-                    className="flex w-full cursor-default items-center gap-2 rounded-[3px] border border-line px-2 py-1.5 text-left hover:border-accent"
+                    className="flex w-full cursor-default items-center gap-2 rounded-[var(--radius-sm)] border border-line px-2 py-1.5 text-left hover:border-accent"
                   >
                     <RotateCcw size={12} className="shrink-0 text-faint" />
                     <span className="min-w-0 flex-1">
                       <span className="num block truncate text-[12px]">
                         {r.repo} <span className="text-faint">@ {r.branch}</span>
                       </span>
-                      <span className="num block truncate text-[11px] text-faint">
+                      <span className="font-mono block truncate text-[11px] text-faint">
                         {r.folder}
                         {r.into && ` → /${r.into}`}
                       </span>
@@ -214,7 +229,7 @@ export function UploadPage() {
             <Button
               variant="primary"
               icon={CloudUpload}
-              className="h-11 w-full justify-center text-[14px]"
+              className="!h-10 w-full justify-center text-[13.5px]"
               disabled={!plan.data || !chosen.length || !message.trim()}
               onClick={() => void upload()}
             >
@@ -240,7 +255,7 @@ export function UploadPage() {
             />
           ) : plan.data ? (
             <>
-              <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-2.5">
+              <div className="flex flex-wrap items-center gap-2 border-b border-line px-5 py-2.5">
                 <span className="num text-[12px]">
                   {t("picked", { count: chosen.length, total: files.length })}
                 </span>
@@ -268,13 +283,11 @@ export function UploadPage() {
                 </Button>
               </div>
               <Notices plan={plan.data} />
-              <div className="min-h-0 flex-1 overflow-y-auto py-1">
-                {files.length === 0 ? (
-                  <EmptyState title={t("noFiles")} />
-                ) : (
-                  <FileTree files={files} picked={picked} setPicked={setPicked} showSame={s.showSame} />
-                )}
-              </div>
+              {files.length === 0 ? (
+                <EmptyState title={t("noFiles")} />
+              ) : (
+                <FileTree files={files} picked={picked} setPicked={setPicked} showSame={s.showSame} />
+              )}
             </>
           ) : null}
         </div>
@@ -309,7 +322,7 @@ function Notices({ plan }: { plan: UploadPlan }) {
   );
 }
 
-function FileTree({
+const FileTree = memo(function FileTree({
   files,
   picked,
   setPicked,
@@ -317,83 +330,97 @@ function FileTree({
 }: {
   files: PlanFile[];
   picked: Set<string>;
-  setPicked: (s: Set<string>) => void;
+  setPicked: Dispatch<SetStateAction<Set<string>>>;
   showSame: boolean;
 }) {
+  const { t } = useTranslation("upload");
+  const [flipped, setFlipped] = useState<ReadonlySet<string>>(new Set());
   const visible = useMemo(
     () => (showSame ? files : files.filter((f) => f.state !== "same" || picked.has(f.rel))),
     [files, showSame, picked],
   );
   const tree = useMemo(() => buildTree(visible), [visible]);
-  const { t } = useTranslation("upload");
-  if (!tree.children.length) return <EmptyState title={t("allSame")} body={t("allSameBody")} />;
-  return (
-    <>
-      {tree.children.map((n) => (
-        <Row key={n.path} n={n} depth={0} picked={picked} setPicked={setPicked} />
-      ))}
-    </>
+  const isOpen = useCallback((n: UNode, depth: number) => depth < 1 !== flipped.has(n.path), [flipped]);
+  const rows = useMemo(() => visibleRows(tree, isOpen), [tree, isOpen]);
+  const counts = useMemo(() => countPicked(picked), [picked]);
+  const onFlip = useCallback(
+    (path: string) =>
+      setFlipped((s) => {
+        const n = new Set(s);
+        if (!n.delete(path)) n.add(path);
+        return n;
+      }),
+    [],
   );
-}
+  const onTick = useCallback((n: UNode, on: boolean) => setPicked((p) => toggle(p, n, on)), [setPicked]);
+  if (!rows.length) return <EmptyState title={t("allSame")} body={t("allSameBody")} />;
+  return (
+    <VirtualRows count={rows.length} rowHeight={30} rowKey={(i) => rows[i].node.path} className="py-1">
+      {(i) => {
+        const { node, depth } = rows[i];
+        return (
+          <Row
+            n={node}
+            depth={depth}
+            open={node.dir && isOpen(node, depth)}
+            state={tickState(node, counts)}
+            onFlip={onFlip}
+            onTick={onTick}
+          />
+        );
+      }}
+    </VirtualRows>
+  );
+});
 
-function Row({
+const Row = memo(function Row({
   n,
   depth,
-  picked,
-  setPicked,
+  open,
+  state,
+  onFlip,
+  onTick,
 }: {
   n: UNode;
   depth: number;
-  picked: Set<string>;
-  setPicked: (s: Set<string>) => void;
+  open: boolean;
+  state: "all" | "some" | "none";
+  onFlip: (path: string) => void;
+  onTick: (n: UNode, on: boolean) => void;
 }) {
   const { t } = useTranslation("upload");
-  const [open, setOpen] = useState(depth < 1);
-  const st = tickState(n, picked);
   return (
-    <>
-      <div
-        className={cn(
-          "flex items-center gap-2 px-4 py-[3px] hover:bg-surface-2",
-          st === "none" && "opacity-55",
-        )}
-        style={{ paddingLeft: 16 + depth * 18 }}
-      >
-        <Checkbox
-          checked={st === "all"}
-          indeterminate={st === "some"}
-          onChange={(on) => setPicked(toggle(picked, n, on))}
-        />
-        {n.dir ? (
-          <button
-            className="flex min-w-0 flex-1 cursor-default items-center gap-1.5 text-left"
-            onClick={() => setOpen(!open)}
-          >
-            {open ? (
-              <ChevronDown size={12} className="shrink-0 text-faint" />
-            ) : (
-              <ChevronRight size={12} className="shrink-0 text-faint" />
-            )}
-            <Folder size={13} className="shrink-0 text-info" />
-            <span className="num truncate text-[12.5px]">{n.name}</span>
-            <span className="num shrink-0 text-[10.5px] text-faint">{n.files.length}</span>
-          </button>
-        ) : (
-          <span className="num min-w-0 flex-1 truncate pl-[18px] text-[12.5px]">{n.name}</span>
-        )}
-        {n.state && <Badge tone={STATE_TONE[n.state]}>{t(`stateShort.${n.state}`)}</Badge>}
-        <span className="num w-[70px] shrink-0 text-right text-[10.5px] text-faint">
-          {formatBytes(n.size)}
-        </span>
-      </div>
-      {n.dir &&
-        open &&
-        n.children.map((c) => (
-          <Row key={c.path} n={c} depth={depth + 1} picked={picked} setPicked={setPicked} />
-        ))}
-    </>
+    <div
+      className={cn(
+        "flex h-[30px] items-center gap-2 pr-5 hover:bg-surface",
+        state === "none" && "opacity-55",
+      )}
+      style={{ paddingLeft: 20 + depth * 18 }}
+    >
+      <Checkbox checked={state === "all"} indeterminate={state === "some"} onChange={(on) => onTick(n, on)} />
+      {n.dir ? (
+        <button
+          className="flex min-w-0 flex-1 cursor-default items-center gap-1.5 text-left"
+          aria-expanded={open}
+          onClick={() => onFlip(n.path)}
+        >
+          {open ? (
+            <ChevronDown size={13} className="shrink-0 text-faint" />
+          ) : (
+            <ChevronRight size={13} className="shrink-0 text-faint" />
+          )}
+          <Folder size={14} className="shrink-0 text-info" />
+          <span className="truncate text-[13px]">{n.name}</span>
+          <span className="num shrink-0 text-[12px] text-faint">{n.files.length}</span>
+        </button>
+      ) : (
+        <span className="min-w-0 flex-1 truncate pl-[19px] text-[13px]">{n.name}</span>
+      )}
+      {n.state && <Badge tone={STATE_TONE[n.state]}>{t(`stateShort.${n.state}`)}</Badge>}
+      <span className="num w-[70px] shrink-0 text-right text-[12px] text-faint">{formatBytes(n.size)}</span>
+    </div>
   );
-}
+});
 
 function Done({
   result,
@@ -407,10 +434,10 @@ function Done({
   const { t } = useTranslation("upload");
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-3 p-10 text-center">
-      <Panel ticks className="max-w-[460px] space-y-3 px-8 py-7">
+      <Panel className="max-w-[460px] space-y-3 px-8 py-7">
         <CloudUpload size={30} className="mx-auto text-ok" />
         <div className="text-[17px] font-semibold">{t("doneTitle", { count: result.count })}</div>
-        <p className="num text-[12.5px] text-dim">
+        <p className="font-mono text-[12.5px] text-dim">
           {repo} @ {result.commit.branch} · {result.commit.sha.slice(0, 7)}
         </p>
         <div className="flex justify-center gap-2 pt-1">

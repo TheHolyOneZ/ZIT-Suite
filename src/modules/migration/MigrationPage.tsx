@@ -43,7 +43,6 @@ export function MigrationPage() {
   return (
     <div className="flex h-full flex-col">
       <PageHeader
-        kicker={t("kicker")}
         title={t("title")}
         meta={<span>{t("subtitle")}</span>}
         actions={

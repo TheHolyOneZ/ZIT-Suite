@@ -211,7 +211,7 @@ function LabelsFilter() {
             type="button"
             onClick={() => setExclude(!exclude)}
             className={cn(
-              "h-7 rounded-[3px] border px-2 text-[11px] cursor-default",
+              "h-7 rounded-[var(--radius-sm)] border px-2 text-[11px] cursor-default",
               exclude ? "border-danger text-danger" : "border-line-strong text-dim",
             )}
             title={t("filters.excludeToggle")}

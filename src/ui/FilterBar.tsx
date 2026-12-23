@@ -69,7 +69,7 @@ export const FilterBar = forwardRef<
             c.negative ? "border-[color-mix(in_srgb,var(--danger)_45%,transparent)]" : "border-line-strong",
           )}
         >
-          <span className="flex h-full items-center border-r border-line bg-surface-3 px-1.5 text-[10px] tracking-[0.08em] text-faint uppercase">
+          <span className="flex h-full items-center border-r border-line bg-surface-3 px-1.5 text-[11px] text-faint">
             {c.negative ? "−" : ""}
             {c.facet}
           </span>

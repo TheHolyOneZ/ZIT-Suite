@@ -107,7 +107,7 @@ export function RepoBranches({ repo }: { repo: string }) {
             }
             title={rulesets.map((r) => `${r.name} · ${r.enforcement}`).join("\n")}
           >
-            <div className="annot !text-[9.5px]">{t("stats.rulesets")}</div>
+            <div className="annot">{t("stats.rulesets")}</div>
             <div className="num text-[17px] text-info hover:underline">{formatNumber(rulesets.length)}</div>
           </button>
         )}
@@ -224,7 +224,7 @@ export function RepoBranches({ repo }: { repo: string }) {
 function Stat({ label, value, tone }: { label: string; value: string; tone?: "warn" }) {
   return (
     <div>
-      <div className="annot !text-[9.5px]">{label}</div>
+      <div className="annot">{label}</div>
       <div className={cn("num text-[17px]", tone === "warn" && "text-warn")}>{value}</div>
     </div>
   );
@@ -240,7 +240,7 @@ function AheadBehind({ ahead, behind, max }: { ahead: number | null; behind: num
       title={t("aheadBehind", { ahead, behind })}
     >
       <span className="flex items-center justify-end gap-1">
-        <span className="num text-[10.5px] text-faint">{behind || ""}</span>
+        <span className="num text-[11px] text-faint">{behind || ""}</span>
         <span
           className="h-[5px] rounded-l-[1px] bg-[var(--text-faint)] opacity-60"
           style={{ width: w(behind) }}
@@ -249,7 +249,7 @@ function AheadBehind({ ahead, behind, max }: { ahead: number | null; behind: num
       <span className="h-3 bg-[var(--line-strong)]" />
       <span className="flex items-center gap-1">
         <span className="h-[5px] rounded-r-[1px] bg-[var(--accent)]" style={{ width: w(ahead) }} />
-        <span className="num text-[10.5px] text-accent">{ahead || ""}</span>
+        <span className="num text-[11px] text-accent">{ahead || ""}</span>
       </span>
     </span>
   );
@@ -349,7 +349,7 @@ function BranchRow({
           {b.message}
         </div>
         <div className="flex gap-2 text-[11px] text-faint">
-          <span className="num">{b.sha.slice(0, 7)}</span>
+          <span className="font-mono">{b.sha.slice(0, 7)}</span>
           {(b.author_login || b.author) && <span>{b.author_login ? `@${b.author_login}` : b.author}</span>}
           {b.date && <RelTime at={b.date} />}
         </div>
@@ -394,7 +394,7 @@ function BranchRow({
         {isAdmin && !f.isDefault && (
           <button
             className={cn(
-              "inline-flex h-7 w-7 cursor-default items-center justify-center rounded-[3px] hover:bg-surface-3",
+              "inline-flex h-7 w-7 cursor-default items-center justify-center rounded-[var(--radius-sm)] hover:bg-surface-3",
               setDefault.armed ? "text-accent" : "text-dim",
             )}
             title={setDefault.armed ? t("confirmDefault") : t("makeDefault")}

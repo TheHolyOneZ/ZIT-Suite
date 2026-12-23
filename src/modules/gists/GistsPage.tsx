@@ -49,7 +49,6 @@ export function GistsPage() {
   return (
     <div className="relative flex h-full flex-col">
       <PageHeader
-        kicker={t("kicker")}
         title={t("title")}
         meta={
           q.data ? (
@@ -90,7 +89,7 @@ export function GistsPage() {
             {langs.map((l) => (
               <button
                 key={l.name}
-                className="flex h-8 w-full cursor-default items-center justify-between rounded-[3px] px-2 text-[12.5px] hover:bg-surface-2"
+                className="flex h-8 w-full cursor-default items-center justify-between rounded-[var(--radius-sm)] px-2 text-[12.5px] hover:bg-surface-2"
                 onClick={() => (ui.set({ language: l.name }), close())}
               >
                 {l.name}
@@ -147,7 +146,7 @@ export function GistsPage() {
               key={g.id}
               onClick={() => sheets.push("gists", "gist", { id: g.id, title: titleOf(g) })}
               className={cn(
-                "grid w-full cursor-default items-center gap-3 border-b border-line px-4 py-2.5 text-left hover:bg-surface-2",
+                "lazy-row grid w-full cursor-default items-center gap-3 border-b border-line px-4 py-2.5 text-left hover:bg-surface-2",
                 compact
                   ? "grid-cols-[18px_minmax(0,1fr)]"
                   : "grid-cols-[18px_minmax(0,1.4fr)_minmax(0,1fr)_60px_110px]",

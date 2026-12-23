@@ -76,7 +76,7 @@ function Waiting({
               className="grid w-full cursor-default grid-cols-[64px_minmax(0,1fr)_120px] items-center gap-3 border-b border-line px-3 py-1.5 text-left text-[12px] last:border-b-0 hover:bg-surface-2"
               onClick={() => void openUrl(c.html_url)}
             >
-              <span className="num text-[11px] text-faint">{c.sha.slice(0, 7)}</span>
+              <span className="font-mono text-[11px] text-faint">{c.sha.slice(0, 7)}</span>
               <span className="truncate">{c.message}</span>
               <span className="truncate text-right text-[11px] text-faint">
                 {c.author && `@${c.author} · `}

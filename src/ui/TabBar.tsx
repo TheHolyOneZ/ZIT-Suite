@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, type LucideIcon } from "lucide-react";
 import { cn } from "@/core/cn";
+import { formatNumber } from "@/core/i18n/format";
 
 export interface TabDef<T extends string> {
   id: T;
@@ -49,7 +50,7 @@ export function TabBar<T extends string>({ tabs, value, onChange, className }: {
           {x.group && (
             <span className="mx-2 flex shrink-0 items-center gap-2">
               <span className="h-4 w-px bg-line-strong" />
-              {typeof x.group === "string" && <span className="annot !text-[9px]">{x.group}</span>}
+              {typeof x.group === "string" && <span className="annot">{x.group}</span>}
             </span>
           )}
           <button
@@ -59,7 +60,7 @@ export function TabBar<T extends string>({ tabs, value, onChange, className }: {
           >
             {x.icon && <x.icon size={14} />}
             {x.label}
-            {x.count != null && <span className="num text-[10.5px] text-faint">{x.count}</span>}
+            {x.count != null && <span className="num text-[11px] text-faint">{formatNumber(x.count)}</span>}
             <span className={cn("absolute inset-x-2 bottom-0 h-[2px]", value === x.id ? "bg-accent" : "bg-transparent")} />
           </button>
         </Fragment>

@@ -1,6 +1,5 @@
 {
   "title": "Pull Requests",
-  "kicker": "Manage / Pull Requests",
   "subtitle": "Alle relevanten PRs — CI, Reviews und Mergebarkeit auf einen Blick.",
   "views": {
     "reviewRequested": "Review angefragt",
@@ -209,7 +208,6 @@
   },
   "create": {
     "button": "Neuer Pull Request",
-    "kicker": "Erstellen",
     "title": "Neuer Pull Request",
     "repo": "Repository",
     "base": "Basis (mergen in)",

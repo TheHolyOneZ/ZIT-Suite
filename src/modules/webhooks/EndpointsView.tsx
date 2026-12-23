@@ -64,8 +64,8 @@ export function EndpointsView({
             <span className="flex min-w-0 items-center gap-2.5">
               <StateMark state={e.worst} />
               <span className="min-w-0">
-                <span className="num block truncate text-[13px] text-text">{e.host}</span>
-                <span className="num block truncate text-[11px] text-faint">{e.path || "/"}</span>
+                <span className="font-mono block truncate text-[13px] text-text">{e.host}</span>
+                <span className="font-mono block truncate text-[11px] text-faint">{e.path || "/"}</span>
               </span>
             </span>
             <span

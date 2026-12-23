@@ -1,7 +1,6 @@
 {
   "title": "Abhängigkeiten",
   "nav": "Deps",
-  "kicker": "Build",
   "subtitle": "Jedes Paket, von dem deine Repositorys abhängen — wo, in welcher Version und wie weit hinter dem neuesten Release.",
   "scope": {
     "days_one": "Am letzten Tag gepusht",

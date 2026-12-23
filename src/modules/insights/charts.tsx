@@ -5,19 +5,16 @@ import { Panel } from "@/ui";
 import type { Count } from "./model";
 
 export function ChartCard({
-  kicker,
   title,
   children,
   className,
 }: {
-  kicker: string;
   title: string;
   children: ReactNode;
   className?: string;
 }) {
   return (
-    <Panel ticks className={cn("p-4", className)}>
-      <div className="annot">{kicker}</div>
+    <Panel className={cn("p-4", className)}>
       <div className="mb-3 text-[13.5px] font-medium">{title}</div>
       {children}
     </Panel>
@@ -92,7 +89,7 @@ export function Columns({
           </div>
         ))}
       </div>
-      <div className="num mt-1 flex justify-between text-[10.5px] text-faint">
+      <div className="num mt-1 flex justify-between text-[11px] text-faint">
         <span>{data[0]?.key}</span>
         <span>{data[data.length - 1]?.key}</span>
       </div>

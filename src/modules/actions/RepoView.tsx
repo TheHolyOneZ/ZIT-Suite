@@ -131,7 +131,7 @@ export function RepoView({ repo }: { repo: string }) {
           <div className="flex flex-wrap items-end gap-x-6 gap-y-2 border-b border-line px-4 py-3">
             <Stat label={t("home:actionsTab.runsLabel")} value={formatNumber(stats.total)} />
             <div>
-              <div className="annot !text-[9.5px]">{t("home:actionsTab.successRate")}</div>
+              <div className="annot">{t("home:actionsTab.successRate")}</div>
               <div className="flex items-center gap-2">
                 <span
                   className={cn(
@@ -248,7 +248,7 @@ export function RepoView({ repo }: { repo: string }) {
 function Stat({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
   return (
     <div>
-      <div className="annot !text-[9.5px]">{label}</div>
+      <div className="annot">{label}</div>
       <div className={cn("num text-[17px]", accent && "text-accent")}>{value}</div>
     </div>
   );
@@ -306,7 +306,7 @@ function WorkflowLine({
             {s.successRate == null ? "" : `${Math.round(s.successRate * 100)}%`}
           </span>
         </span>
-        <span className="num block truncate text-[11px] text-faint">{w.path}</span>
+        <span className="font-mono block truncate text-[11px] text-faint">{w.path}</span>
       </button>
       <div className="mt-1 flex items-center gap-1">
         <span className="flex min-w-0 flex-1 items-center gap-0.5" title={t("home:actionsTab.history")}>

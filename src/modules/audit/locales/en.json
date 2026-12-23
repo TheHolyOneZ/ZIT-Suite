@@ -1,7 +1,6 @@
 {
   "title": "Code Audit",
   "nav": "Audit",
-  "kicker": "Manage",
   "subtitle": "Pick a repository and see what it's made of — lines, files, history, like tree with numbers.",
   "pick": "Choose a repository…",
   "analyze": "Analyze",

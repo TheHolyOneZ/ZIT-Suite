@@ -83,7 +83,6 @@ export function StarsPage() {
   return (
     <div className="relative flex h-full flex-col">
       <PageHeader
-        kicker={t("kicker")}
         title={t("title")}
         meta={
           q.data ? (
@@ -139,7 +138,7 @@ export function StarsPage() {
               <div className="annot px-2 pb-1">{t("facets.language")}</div>
               <div className="max-h-[260px] overflow-y-auto">
                 {langs.map((l) => (
-                  <button key={l.name} className="flex h-7 w-full cursor-default items-center gap-2 rounded-[3px] px-2 text-[12.5px] hover:bg-surface-2" onClick={() => (ui.setFilter({ language: l.name }), close())}>
+                  <button key={l.name} className="flex h-7 w-full cursor-default items-center gap-2 rounded-[var(--radius-sm)] px-2 text-[12.5px] hover:bg-surface-2" onClick={() => (ui.setFilter({ language: l.name }), close())}>
                     <span className="size-2.5 rounded-[2px]" style={{ background: l.color ?? "var(--line-strong)" }} />
                     <span className="flex-1 text-left">{l.name}</span>
                     <span className="num text-[11px] text-faint">{l.count}</span>
@@ -161,7 +160,7 @@ export function StarsPage() {
                 <>
                   <div className="annot px-2 pt-2 pb-1">{t("facets.list")}</div>
                   {lists.map((l) => (
-                    <button key={l.id} className="flex h-7 w-full cursor-default items-center justify-between rounded-[3px] px-2 text-[12.5px] hover:bg-surface-2" onClick={() => (ui.setFilter({ list: l.id }), close())}>
+                    <button key={l.id} className="flex h-7 w-full cursor-default items-center justify-between rounded-[var(--radius-sm)] px-2 text-[12.5px] hover:bg-surface-2" onClick={() => (ui.setFilter({ list: l.id }), close())}>
                       {l.name}
                       <span className="num text-[11px] text-faint">{l.items.length}</span>
                     </button>
@@ -196,12 +195,12 @@ export function StarsPage() {
           shown.map((s) => (
             <div
               key={s.repo}
-              className={cn("grid grid-cols-[20px_minmax(0,1.4fr)_120px_70px_100px_100px_32px] items-center gap-3 border-b border-line px-4 py-2 hover:bg-surface-2", (s.archived || isStale(s)) && "opacity-70")}
+              className={cn("lazy-row grid grid-cols-[20px_minmax(0,1.4fr)_120px_70px_100px_100px_32px] items-center gap-3 border-b border-line px-4 py-2 hover:bg-surface-2", (s.archived || isStale(s)) && "opacity-70")}
             >
               <Checkbox checked={ui.selected.has(s.repo)} onChange={() => ui.toggle(s.repo)} />
               <div className="min-w-0">
                 <button className="flex max-w-full cursor-default items-center gap-1.5 text-left" onClick={() => void openUrl(s.url)}>
-                  <img src={s.avatar} alt="" className="size-4 shrink-0 rounded-[3px]" loading="lazy" />
+                  <img src={s.avatar} alt="" className="size-4 shrink-0 rounded-[var(--radius-sm)]" loading="lazy" />
                   <span className="num truncate text-[12.5px] hover:text-accent">{s.repo}</span>
                   {s.private && <Lock size={10} className="shrink-0 text-faint" />}
                   {s.archived && <Badge tone="idle">{t("flags.archived")}</Badge>}
@@ -390,7 +389,6 @@ function AddStarDialog() {
       open={open}
       onClose={() => set({ adding: false })}
       width={460}
-      kicker={t("title")}
       title={t("starRepo")}
       footer={
         <>

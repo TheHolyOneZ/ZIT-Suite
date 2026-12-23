@@ -1,7 +1,6 @@
 {
   "title": "Security",
   "nav": "Security",
-  "kicker": "Manage",
   "subtitle": "Vulnerable dependencies, code findings and leaked secrets across your repositories — and the switches that catch them.",
   "meta": {
     "repos_one": "{{count}} repo",

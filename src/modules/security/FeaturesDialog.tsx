@@ -36,7 +36,6 @@ export function FeaturesDialog() {
       open={!!req}
       onClose={close}
       width={860}
-      kicker={t("title")}
       title={t("featuresDialog.title")}
       footer={
         <>
@@ -58,7 +57,7 @@ export function FeaturesDialog() {
               {FEATURES.map((f) => (
                 <label
                   key={f}
-                  className="flex cursor-default items-start gap-2 rounded-[3px] px-2 py-1.5 hover:bg-surface-2"
+                  className="flex cursor-default items-start gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 hover:bg-surface-2"
                 >
                   <input
                     type="radio"

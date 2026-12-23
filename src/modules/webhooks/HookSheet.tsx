@@ -183,7 +183,7 @@ function HookHeader({ repo, hook }: { repo: string; hook: Hook }) {
 function Cell({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="min-w-0 border-r border-b border-line px-3 py-2">
-      <div className="annot !text-[9.5px]">{label}</div>
+      <div className="annot">{label}</div>
       <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[12.5px]">{children}</div>
     </div>
   );

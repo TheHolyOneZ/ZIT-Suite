@@ -1,6 +1,5 @@
 {
   "title": "Actions",
-  "kicker": "Ship",
   "subtitle": "Workflows and runs of any repository — run, re-run, read logs, fix and save workflow files straight to GitHub.",
   "pickRepo": "Pick a repository…",
   "start": "Pick a repository",

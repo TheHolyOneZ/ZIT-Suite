@@ -56,7 +56,6 @@ export function ExportDialog() {
     <Dialog
       open={!!repos}
       onClose={close}
-      kicker={t("export.kicker")}
       title={t("export.title", { count: repos?.length ?? 0 })}
       footer={
         report ? (

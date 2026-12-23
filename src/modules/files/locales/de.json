@@ -1,7 +1,6 @@
 {
   "title": "Dateien & Editor",
   "nav": "Dateien",
-  "kicker": "Bauen",
   "subtitle": "Bearbeite jedes Repository auf GitHub — ändern, hinzufügen, verschieben, löschen, dann alles als einen Commit speichern.",
   "pickRepo": "Repository wählen…",
   "reload": "Von GitHub neu laden",

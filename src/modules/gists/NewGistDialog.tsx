@@ -52,7 +52,6 @@ export function NewGistDialog() {
       open={openState}
       onClose={close}
       width={820}
-      kicker={t("title")}
       title={t("newTitle")}
       footer={
         <>

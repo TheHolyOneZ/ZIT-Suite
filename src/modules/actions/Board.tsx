@@ -54,7 +54,7 @@ export function Board() {
         <Kpi label={t("board.failing")} value={formatNumber(failed)} tone={failed ? "danger" : undefined} />
         <Kpi label={t("board.running")} value={formatNumber(running)} tone={running ? "accent" : undefined} />
         <div>
-          <div className="annot !text-[9.5px]">{t("board.reliability")}</div>
+          <div className="annot">{t("board.reliability")}</div>
           <div className="flex items-center gap-2">
             <span className="num text-[17px]">{rate == null ? "—" : `${Math.round(rate * 100)}%`}</span>
             {rate != null && (
@@ -140,7 +140,7 @@ function Kpi({
 }) {
   return (
     <div>
-      <div className="annot !text-[9.5px]">{label}</div>
+      <div className="annot">{label}</div>
       <div
         className={cn(
           "num text-[17px]",

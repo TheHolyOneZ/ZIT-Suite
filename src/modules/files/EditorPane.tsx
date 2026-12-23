@@ -54,7 +54,7 @@ export function EditorPane({
                 {p.split("/").pop()}
               </button>
               {s && s.kind !== "delete" && (
-                <span className="num text-[10.5px] text-warn" title={t("tabs.unsaved")}>
+                <span className="num text-[11px] text-warn" title={t("tabs.unsaved")}>
                   ~
                 </span>
               )}
@@ -306,15 +306,15 @@ function HistoryList({
               onClick={() => onPick(i === 0 ? null : c.sha)}
             >
               <span className="block truncate text-[12px]">{c.message}</span>
-              <span className="flex gap-2 text-[10.5px] text-faint">
-                <span className="num">{c.sha.slice(0, 7)}</span>
+              <span className="flex gap-2 text-[11px] text-faint">
+                <span className="font-mono">{c.sha.slice(0, 7)}</span>
                 <span>{c.author}</span>
                 <RelTime at={c.date} />
                 {i === 0 && <span className="text-ok">{t("editor.current")}</span>}
               </span>
             </button>
             <button
-              className="cursor-default text-[10.5px] text-dim opacity-0 group-hover:opacity-100 hover:text-accent"
+              className="cursor-default text-[11px] text-dim opacity-0 group-hover:opacity-100 hover:text-accent"
               onClick={() => void openUrl(c.url)}
             >
               {t("editor.openCommit")}

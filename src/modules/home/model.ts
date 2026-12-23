@@ -1,4 +1,4 @@
-import type { ChangeKind, SyncState, WorkspaceStatus } from "@/core/ipc";
+import type { ChangeKind, Repo, SyncState, Workspace, WorkspaceStatus } from "@/core/ipc";
 import type { Glyph, Tone } from "@/ui";
 
 export type Headline =
@@ -32,7 +32,7 @@ export function headline(
 
   if (sync?.push?.missing) return { key: "repoGone", tone: "danger", glyph: "cross" };
   if (sync?.push?.renamed_to) return { key: "repoMoved", tone: "warn", glyph: "warn" };
-  if (s.changes.length) return { key: "unsaved", count: s.changes.length, tone: "warn", glyph: "pending" };
+  if (s.total) return { key: "unsaved", count: s.total, tone: "warn", glyph: "pending" };
   if (!s.has_commits) return { key: "noCommits", tone: "idle", glyph: "void" };
   const ahead = sync?.push?.ahead ?? s.ahead ?? 0;
   const behind = sync?.push?.behind ?? s.behind ?? 0;
@@ -43,6 +43,32 @@ export function headline(
     return { key: "branchNew", tone: "accent", glyph: "hourglass" };
   if (!hasPushTarget) return { key: "notConnected", tone: "idle", glyph: "equal" };
   return { key: "allGood", tone: "ok", glyph: "tick" };
+}
+
+export interface Leg {
+  tone: Tone;
+  waiting: boolean;
+  back?: boolean;
+}
+
+export function legs(
+  s: WorkspaceStatus | undefined,
+  sync: SyncState | undefined,
+  hasPushTarget: boolean,
+): { save: Leg; upload: Leg } {
+  const idle: Leg = { tone: "idle", waiting: false };
+  if (!s?.ok) return { save: idle, upload: idle };
+  const save: Leg = s.total
+    ? { tone: "warn", waiting: true }
+    : s.has_commits
+      ? { tone: "ok", waiting: false }
+      : idle;
+  const push = sync?.push;
+  if (!hasPushTarget || push?.missing || push?.error) return { save, upload: idle };
+  if (push?.behind ?? s.behind) return { save, upload: { tone: "info", waiting: true, back: true } };
+  if ((push?.ahead ?? s.ahead) || (push && !push.exists))
+    return { save, upload: { tone: "accent", waiting: true } };
+  return { save, upload: s.has_commits ? { tone: "ok", waiting: false } : idle };
 }
 
 const SECRET = [
@@ -101,14 +127,31 @@ export function parseSlug(input: string): string | null {
   return /^[\w.-]+\/[\w.-]+$/.test(s) ? s : null;
 }
 
-export function suggestMessage(changes: { path: string; kind: ChangeKind }[]): string {
+export function suggestMessage(changes: { path: string; kind: ChangeKind }[], n = changes.length): string {
   const name = (p: string) => p.split("/").pop() ?? p;
-  const n = changes.length;
-  if (!n) return "";
+  if (!n || !changes.length) return "";
   const news = changes.filter((c) => c.kind === "new").length;
   const dels = changes.filter((c) => c.kind === "deleted").length;
-  const verb = news === n ? "Add" : dels === n ? "Remove" : "Update";
+  const verb = news === changes.length ? "Add" : dels === changes.length ? "Remove" : "Update";
   if (n === 1) return `${verb} ${name(changes[0].path)}`;
+  if (changes.length === 1) return `${verb} ${n} files`;
   if (n === 2) return `${verb} ${name(changes[0].path)} and ${name(changes[1].path)}`;
   return `${verb} ${n} files: ${name(changes[0].path)}, ${name(changes[1].path)} and ${n - 2} more`;
+}
+
+export function searchWorkspaces(list: Workspace[], query: string): Workspace[] {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return list;
+  return list.filter((w) => {
+    const text = [w.name, w.path, w.push_repo, w.reference_repo].join(" ").toLowerCase();
+    return words.every((x) => text.includes(x));
+  });
+}
+
+export function visibilityChange(
+  repo: Pick<Repo, "fork" | "archived" | "permissions">,
+): "ok" | "fork" | "archived" | "none" {
+  if (!repo.permissions?.admin) return "none";
+  if (repo.archived) return "archived";
+  return repo.fork ? "fork" : "ok";
 }

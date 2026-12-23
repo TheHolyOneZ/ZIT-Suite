@@ -1,6 +1,5 @@
 {
   "title": "Issues",
-  "kicker": "Manage / Issues",
   "tabs": {
     "issues": "Issues",
     "labels": "Labels",
@@ -130,7 +129,6 @@
   },
   "create": {
     "button": "New issue",
-    "kicker": "Create",
     "title": "New issue",
     "repo": "Repository",
     "issueTitle": "Title",

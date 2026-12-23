@@ -1,7 +1,6 @@
 {
   "title": "Insights",
   "nav": "Insights",
-  "kicker": "Manage",
   "includeArchived_one": "Include archived ({{count}})",
   "includeArchived_other": "Include archived ({{count}})",
   "subtitle_one": "{{count}} of your repositories — what's there, what needs attention, who's looking.",
@@ -29,19 +28,12 @@
     "split": "{{pub}} public · {{priv}} private"
   },
   "chart": {
-    "distribution": "Distribution",
     "languages": "Primary languages",
-    "health": "Health",
     "lifecycle": "Lifecycle mix",
-    "history": "History",
     "created": "Created per year",
-    "activity": "Activity",
     "lastPush": "Last push per month (24 months)",
-    "attention": "Attention",
     "topStarred": "Most starred",
-    "weight": "Weight",
     "biggest": "Biggest repositories",
-    "taxonomy": "Taxonomy",
     "topics": "Most used topics"
   },
   "health": {
@@ -160,7 +152,6 @@
     "visitorDays_other": "{{count}} visitor-days"
   },
   "custom": {
-    "kicker": "Insights · checks",
     "new": "New rule",
     "newHint": "Your own check: conditions on repo metadata, optional bulk fix",
     "edit": "Edit rule",
@@ -223,7 +214,6 @@
     }
   },
   "people": {
-    "kicker": "Last 52 weeks",
     "weekly": "Commits per week, everyone",
     "reload": "Reload",
     "hint": "From GitHub's contributor statistics (default branch, merges left out).",

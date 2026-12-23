@@ -51,7 +51,7 @@ export function NotificationCenter({ onClose }: { onClose: () => void }) {
                 <div className="text-[12.5px]">{n.title}</div>
                 {n.body && <div className="text-[11.5px] break-words text-dim">{n.body}</div>}
               </div>
-              <span className="num shrink-0 text-[10.5px] text-faint"><RelTime at={n.at} /></span>
+              <span className="num shrink-0 text-[11px] text-faint"><RelTime at={n.at} /></span>
             </div>
           ))
         )}

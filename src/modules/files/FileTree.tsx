@@ -18,9 +18,9 @@ import { commands, unwrap, type FolderScan, type TreeItem } from "@/core/ipc";
 import { toastError } from "@/core/errors";
 import { cn } from "@/core/cn";
 import { toast } from "@/core/store/toasts";
-import { IconButton, Input } from "@/ui";
+import { IconButton, Input, VirtualRows } from "@/ui";
 import { colorOf } from "@/modules/audit/colors";
-import { buildTree, effectiveFiles, stageDelete, type Node, type StagedMap } from "./model";
+import { buildTree, effectiveFiles, stageDelete, visibleRows, type Node, type StagedMap } from "./model";
 import { FolderUploadDialog } from "./FolderUploadDialog";
 import { PathDialog, type PathRequest } from "./PathDialog";
 import { useFiles } from "./store";
@@ -54,6 +54,9 @@ export function FileTree({
   const set = useFiles((s) => s.set);
   const files = useMemo(() => effectiveFiles(items, staged), [items, staged]);
   const tree = useMemo(() => buildTree(files, filter), [files, filter]);
+  const [opened, setOpened] = useState<ReadonlyMap<string, boolean>>(new Map());
+  const isOpen = (n: Node, depth: number) => !!filter || (opened.get(n.path) ?? (depth === 0 && n.changed));
+  const rows = visibleRows(tree, isOpen);
   const deleted = Object.entries(staged)
     .filter(([, s]) => s.kind === "delete")
     .map(([p]) => p);
@@ -62,13 +65,13 @@ export function FileTree({
   const upload = async () => {
     const picked = await open({ multiple: true, directory: false });
     if (!picked) return;
-    let next = { ...staged };
+    const next = { ...staged };
     for (const p of Array.isArray(picked) ? picked : [picked]) {
       const name = p.split(/[\\/]/).pop()!;
       const path = folder ? `${folder}/${name}` : name;
       try {
         const base64 = await unwrap(commands.filesReadLocal(p));
-        next = { ...next, [path]: { kind: "upload", base64, size: Math.floor((base64.length * 3) / 4) } };
+        next[path] = { kind: "upload", base64, size: Math.floor((base64.length * 3) / 4) };
       } catch (e) {
         toastError(e);
       }
@@ -127,43 +130,55 @@ export function FileTree({
           />
         </div>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto py-1" data-tree>
-        {tree.children.map((n) => (
-          <Row
-            key={n.path}
-            n={n}
-            depth={0}
-            onOpen={onOpen}
-            activePath={activePath}
-            folder={folder}
-            onFolder={(f) => set({ folder: f })}
-            forceOpen={!!filter}
-            onRename={(p) => setReq({ mode: "rename", from: p, path: p })}
-            onDelete={(p) => onStage(stageDelete(staged, p))}
-          />
-        ))}
-        {deleted.length > 0 && (
-          <div className="mt-2 border-t border-line px-2 pt-2">
-            <div className="annot mb-1 !text-[9.5px]">{t("tree.deleted")}</div>
-            {deleted.map((p) => (
-              <div key={p} className="group flex items-center gap-1.5 py-0.5 text-[12px] text-danger">
-                <span className="num line-through">{p}</span>
-                <button
-                  className="ml-auto cursor-default text-faint opacity-0 group-hover:opacity-100 hover:text-text"
-                  title={t("tree.restore")}
-                  onClick={() => {
-                    const n = { ...staged };
-                    delete n[p];
-                    onStage(n);
-                  }}
-                >
-                  <Undo2 size={12} />
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+      <VirtualRows
+        count={rows.length}
+        rowHeight={28}
+        rowKey={(i) => rows[i].node.path}
+        className="py-1"
+        footer={
+          deleted.length > 0 && (
+            <div className="mt-2 border-t border-line px-2 pt-2">
+              <div className="annot mb-1">{t("tree.deleted")}</div>
+              {deleted.map((p) => (
+                <div key={p} className="group flex items-center gap-1.5 py-0.5 text-[12px] text-danger">
+                  <span className="num line-through">{p}</span>
+                  <button
+                    className="ml-auto cursor-default text-faint opacity-0 group-hover:opacity-100 hover:text-text"
+                    title={t("tree.restore")}
+                    onClick={() => {
+                      const n = { ...staged };
+                      delete n[p];
+                      onStage(n);
+                    }}
+                  >
+                    <Undo2 size={12} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )
+        }
+      >
+        {(i) => {
+          const { node, depth } = rows[i];
+          return (
+            <Row
+              n={node}
+              depth={depth}
+              expanded={node.dir && isOpen(node, depth)}
+              onOpen={onOpen}
+              activePath={activePath}
+              folder={folder}
+              onFolder={(f, open) => {
+                setOpened((m) => new Map(m).set(f, open));
+                set({ folder: f });
+              }}
+              onRename={(p) => setReq({ mode: "rename", from: p, path: p })}
+              onDelete={(p) => onStage(stageDelete(staged, p))}
+            />
+          );
+        }}
+      </VirtualRows>
       {scan && (
         <FolderUploadDialog
           scan={scan}
@@ -194,68 +209,50 @@ function Row({
   n,
   depth,
   onOpen,
+  expanded,
   activePath,
   folder,
   onFolder,
-  forceOpen,
   onRename,
   onDelete,
 }: {
   n: Node;
   depth: number;
+  expanded: boolean;
   onOpen: (p: string) => void;
   activePath: string | null;
   folder: string;
-  onFolder: (f: string) => void;
-  forceOpen: boolean;
+  onFolder: (f: string, open: boolean) => void;
   onRename: (p: string) => void;
   onDelete: (p: string) => void;
 }) {
   const { t } = useTranslation("files");
-  const [open, setOpen] = useState(depth === 0 && n.changed);
-  const expanded = open || forceOpen;
   const mark = n.file?.status ? MARK[n.file.status] : null;
   const pad = { paddingLeft: 8 + depth * 14 };
   if (n.dir)
     return (
-      <>
-        <button
-          style={pad}
-          onClick={() => (setOpen(!expanded), onFolder(n.path))}
-          className={cn(
-            "flex h-7 w-full cursor-default items-center gap-1.5 pr-2 text-left text-[12.5px] hover:bg-surface-2",
-            folder === n.path && "text-accent",
-          )}
-        >
-          {expanded ? (
-            <ChevronDown size={12} className="shrink-0 text-faint" />
-          ) : (
-            <ChevronRight size={12} className="shrink-0 text-faint" />
-          )}
-          {expanded ? (
-            <FolderOpen size={13} className="shrink-0 text-info" />
-          ) : (
-            <Folder size={13} className="shrink-0 text-info" />
-          )}
-          <span className="truncate">{n.name}</span>
-          {n.changed && <span className="num ml-auto text-[10px] text-warn">~</span>}
-        </button>
-        {expanded &&
-          n.children.map((c) => (
-            <Row
-              key={c.path}
-              n={c}
-              depth={depth + 1}
-              onOpen={onOpen}
-              activePath={activePath}
-              folder={folder}
-              onFolder={onFolder}
-              forceOpen={forceOpen}
-              onRename={onRename}
-              onDelete={onDelete}
-            />
-          ))}
-      </>
+      <button
+        style={pad}
+        aria-expanded={expanded}
+        onClick={() => onFolder(n.path, !expanded)}
+        className={cn(
+          "flex h-7 w-full cursor-default items-center gap-1.5 pr-2 text-left text-[12.5px] hover:bg-surface-2",
+          folder === n.path && "text-accent",
+        )}
+      >
+        {expanded ? (
+          <ChevronDown size={12} className="shrink-0 text-faint" />
+        ) : (
+          <ChevronRight size={12} className="shrink-0 text-faint" />
+        )}
+        {expanded ? (
+          <FolderOpen size={13} className="shrink-0 text-info" />
+        ) : (
+          <Folder size={13} className="shrink-0 text-info" />
+        )}
+        <span className="truncate">{n.name}</span>
+        {n.changed && <span className="num ml-auto text-[11px] text-warn">~</span>}
+      </button>
     );
   return (
     <div

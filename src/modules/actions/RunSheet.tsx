@@ -93,7 +93,7 @@ export function RunSheet({ params }: { params: SheetParams }) {
                 {t(`home:actionsTab.state.${l.state as "success"}`)}
               </span>
               {r.head_branch && <span className="num">{r.head_branch}</span>}
-              <span className="num">{r.head_sha.slice(0, 7)}</span>
+              <span className="font-mono">{r.head_sha.slice(0, 7)}</span>
               <span>{t(`home:actionsTab.event.${r.event as "push"}`, { defaultValue: r.event })}</span>
               {r.actor && <span>@{r.actor.login}</span>}
               <RelTime at={r.created_at} />
@@ -215,14 +215,14 @@ function JobLine({ j, active, onPick }: { j: Job; active: boolean; onPick: () =>
                 >
                   {s.name}
                 </span>
-                <span className="num text-[10.5px] text-faint">
+                <span className="num text-[11px] text-faint">
                   {s.status === "completed" && sl.state !== "skipped" ? formatDuration(jobMs(s)) : ""}
                 </span>
               </div>
             );
           })}
           {j.runner_name && (
-            <div className="num pt-1 text-[10.5px] text-faint">
+            <div className="num pt-1 text-[11px] text-faint">
               {t("run.runner", { name: j.runner_name })}
             </div>
           )}
@@ -257,7 +257,7 @@ function ArtifactList({ repo, q }: { repo: string; q: ReturnType<typeof useArtif
         <div key={a.id} className="flex items-center gap-2 px-3 py-1.5 text-[12px]">
           <span className="min-w-0 flex-1">
             <span className={cn("num block truncate", a.expired && "text-faint line-through")}>{a.name}</span>
-            <span className="text-[10.5px] text-faint">
+            <span className="text-[11px] text-faint">
               {formatBytes(a.size_in_bytes)}
               {a.expires_at && !a.expired && (
                 <>
@@ -342,7 +342,7 @@ function LogPane({ repo, job }: { repo: string; job: Job }) {
       </div>
       <div
         ref={scroller}
-        className="num min-h-0 flex-1 overflow-auto bg-bg py-1 text-[11.5px] leading-[18px]"
+        className="font-mono min-h-0 flex-1 overflow-auto bg-bg py-1 text-[11.5px] leading-[18px]"
       >
         {!finished ? (
           <EmptyState

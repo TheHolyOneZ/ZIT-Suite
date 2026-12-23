@@ -1,6 +1,5 @@
 {
   "title": "Scheduler",
-  "kicker": "Ship",
   "subtitle": "Queue actions that run on their own — on a saved view, a cleanup preset, a tag or a list of repositories.",
   "new": "New schedule",
   "saved": "Saved “{{name}}”",

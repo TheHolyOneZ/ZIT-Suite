@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { GitFork, Lock, Star } from "lucide-react";
 import { cn } from "@/core/cn";
 import { formatCompact } from "@/core/i18n/format";
-import { Badge, Checkbox, Meter, Mark, Ticks, RelTime } from "@/ui";
+import { Badge, Checkbox, Meter, Mark, RelTime } from "@/ui";
 import type { RepoRow } from "./filters";
 import { healthGlyph, healthTone } from "./health";
 import { languageColor } from "./languageColors";
@@ -40,11 +40,10 @@ function Card({ row, index }: { row: RepoRow; index: number }) {
       }
       style={{ contentVisibility: "auto", containIntrinsicSize: "150px" }}
       className={cn(
-        "group relative flex h-[150px] flex-col rounded-[var(--radius)] border bg-surface p-3.5 transition-colors",
-        selected ? "border-accent" : "border-line hover:border-line-strong",
+        "group relative flex h-[150px] flex-col rounded-[var(--radius-lg)] border bg-surface p-3.5 transition-colors",
+        selected ? "border-accent" : cursor ? "border-dim" : "border-line hover:border-line-strong",
       )}
     >
-      {cursor && <Ticks />}
       <div className="flex items-start gap-2">
         <div className="pt-1">
           <Mark
@@ -60,7 +59,7 @@ function Card({ row, index }: { row: RepoRow; index: number }) {
             {repo.private && <Lock size={11} className="shrink-0 text-faint" />}
             {repo.fork && <GitFork size={11} className="shrink-0 text-faint" />}
           </div>
-          <div className="annot !text-[9.5px]">{repo.owner.login}</div>
+          <div className="annot">{repo.owner.login}</div>
         </div>
         <div
           className={cn("transition-opacity", selected ? "opacity-100" : "opacity-0 group-hover:opacity-100")}

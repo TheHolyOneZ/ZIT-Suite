@@ -1,6 +1,5 @@
 {
   "title": "Migration",
-  "kicker": "Ship",
   "subtitle": "Viele Repositorys per Regeln umbenennen oder zu einem anderen Besitzer verschieben — hier geplant, über die Warteschlange geprüft und ausgeführt.",
   "modes": {
     "rename": "Umbenennen",

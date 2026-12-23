@@ -61,7 +61,7 @@ export function UsageFinder({
           {hits.map((h) => (
             <button
               key={`${h.repo}/${h.path}`}
-              className="num flex w-full cursor-default items-center gap-2 text-left hover:text-accent"
+              className="font-mono flex w-full cursor-default items-center gap-2 text-left hover:text-accent"
               onClick={() => void openUrl(`https://github.com/${h.repo}/blob/HEAD/${h.path}#L${h.lines[0]}`)}
             >
               <span className="truncate">{h.repo}</span>

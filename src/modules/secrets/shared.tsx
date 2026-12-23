@@ -34,7 +34,7 @@ export function RuleSummary({ env }: { env: Environment }) {
   return (
     <span className="flex min-w-0 flex-wrap items-center gap-1">
       {parts.map((p) => (
-        <span key={p} className="num truncate rounded-[3px] border border-line px-1 text-[10.5px] text-dim">
+        <span key={p} className="num truncate rounded-[var(--radius-sm)] border border-line px-1 text-[11px] text-dim">
           {p}
         </span>
       ))}

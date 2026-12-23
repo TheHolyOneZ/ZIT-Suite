@@ -92,8 +92,9 @@ pub async fn set_archived(c: &GitHubClient, full_name: &str, archived: bool) -> 
     patch(c, full_name, json!({ "archived": archived })).await
 }
 
-pub async fn set_private(c: &GitHubClient, full_name: &str, private: bool) -> AppResult<()> {
-    patch(c, full_name, json!({ "private": private })).await
+pub async fn set_private(c: &GitHubClient, full_name: &str, private: bool) -> AppResult<Repo> {
+    let v = c.send_json(Method::PATCH, &format!("/repos/{full_name}"), Some(&json!({ "private": private }))).await?;
+    Ok(serde_json::from_value(v.unwrap_or_default())?)
 }
 
 pub fn valid_repo_name(name: &str) -> bool {

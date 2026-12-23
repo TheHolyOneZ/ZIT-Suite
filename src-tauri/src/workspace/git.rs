@@ -179,40 +179,119 @@ fn kind_of(s: Status) -> Option<ChangeKind> {
     })
 }
 
-pub fn changes(repo: &Repository) -> AppResult<Vec<FileChange>> {
+const RENAME_LIMIT: usize = 400;
+
+struct Seen {
+    change: FileChange,
+    modified: Option<std::time::SystemTime>,
+}
+
+fn collect(repo: &Repository, renames: bool) -> AppResult<Vec<Seen>> {
     let mut o = StatusOptions::new();
-    o.include_untracked(true).recurse_untracked_dirs(true).include_ignored(false).renames_head_to_index(true).renames_index_to_workdir(true);
+    o.include_untracked(true).recurse_untracked_dirs(true).include_ignored(false).renames_head_to_index(renames).renames_index_to_workdir(renames);
     let root = repo.workdir().map(Path::to_path_buf).unwrap_or_default();
     let mut out = Vec::new();
     for e in repo.statuses(Some(&mut o))?.iter() {
         let Some(kind) = kind_of(e.status()) else { continue };
-        let Some(path) = e.path().map(str::to_string) else { continue };
-        let old_path = e
-            .head_to_index()
-            .or_else(|| e.index_to_workdir())
-            .and_then(|d| d.old_file().path().map(|p| p.to_string_lossy().into_owned()))
-            .filter(|p| kind == ChangeKind::Renamed && *p != path);
-        let size = fs::metadata(root.join(&path)).map(|m| m.len()).unwrap_or(0);
-        out.push(FileChange { path, kind, old_path, size });
+        let Some(mut path) = e.path().map(str::to_string) else { continue };
+        let mut old_path = None;
+        if kind == ChangeKind::Renamed {
+            let (staged, work) = (e.head_to_index(), e.index_to_workdir());
+            let name = |f: git2::DiffFile| f.path().map(|p| p.to_string_lossy().into_owned());
+            let old = staged.as_ref().or(work.as_ref()).and_then(|d| name(d.old_file()));
+            if let Some(new) = work.as_ref().or(staged.as_ref()).and_then(|d| name(d.new_file())) {
+                path = new;
+            }
+            old_path = old.filter(|p| *p != path);
+        }
+        let meta = fs::metadata(root.join(&path)).ok();
+        let size = meta.as_ref().map(|m| m.len()).unwrap_or(0);
+        out.push(Seen { change: FileChange { path, kind, old_path, size }, modified: meta.and_then(|m| m.modified().ok()) });
     }
-    out.sort_by(|a, b| a.path.cmp(&b.path));
+    out.sort_by(|a, b| a.change.path.cmp(&b.change.path));
     Ok(out)
 }
 
-pub fn fingerprint(repo: &Repository) -> AppResult<(u64, usize, Option<std::time::SystemTime>)> {
-    let list = changes(repo)?;
-    let root = repo.workdir().map(Path::to_path_buf).unwrap_or_default();
-    let mut h = std::collections::hash_map::DefaultHasher::new();
-    let mut latest = None;
-    for c in &list {
-        c.path.hash(&mut h);
-        c.kind.hash(&mut h);
-        if let Ok(m) = fs::metadata(root.join(&c.path)).and_then(|m| m.modified()) {
-            m.hash(&mut h);
-            latest = Some(latest.map_or(m, |l: std::time::SystemTime| l.max(m)));
+fn worth_matching_renames(seen: &[Seen]) -> bool {
+    let count = |k: ChangeKind| seen.iter().filter(|s| s.change.kind == k).count();
+    let (new, deleted) = (count(ChangeKind::New), count(ChangeKind::Deleted));
+    new > 0 && deleted > 0 && new <= RENAME_LIMIT && deleted <= RENAME_LIMIT
+}
+
+fn with_renames(repo: &Repository, seen: Vec<Seen>) -> AppResult<Vec<FileChange>> {
+    let seen = if worth_matching_renames(&seen) { collect(repo, true)? } else { seen };
+    Ok(seen.into_iter().map(|s| s.change).collect())
+}
+
+pub fn changes(repo: &Repository) -> AppResult<Vec<FileChange>> {
+    with_renames(repo, collect(repo, false)?)
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Fingerprint {
+    pub files: u64,
+    pub head: u64,
+}
+
+pub struct Snapshot {
+    pub changes: Vec<FileChange>,
+    pub fingerprint: Fingerprint,
+}
+
+pub fn snapshot_if_changed(repo: &Repository, last: Option<Fingerprint>) -> AppResult<Option<Snapshot>> {
+    let seen = collect(repo, false)?;
+    let mut files = std::collections::hash_map::DefaultHasher::new();
+    for s in &seen {
+        s.change.path.hash(&mut files);
+        s.change.kind.hash(&mut files);
+        s.change.size.hash(&mut files);
+        s.modified.hash(&mut files);
+    }
+    let mut head = std::collections::hash_map::DefaultHasher::new();
+    current_branch(repo).ok().flatten().hash(&mut head);
+    head_commit(repo).map(|c| c.id()).hash(&mut head);
+    let fingerprint = Fingerprint { files: files.finish(), head: head.finish() };
+    if last == Some(fingerprint) {
+        return Ok(None);
+    }
+    Ok(Some(Snapshot { changes: with_renames(repo, seen)?, fingerprint }))
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Type, PartialEq, Eq)]
+pub struct BulkyFolder {
+    pub path: String,
+    pub files: u32,
+}
+
+const GENERATED_DIRS: &[&str] = &["node_modules", "bower_components", "target", "dist", "build", "out", ".next", ".nuxt", ".venv", "venv", "__pycache__", ".gradle", "vendor", "coverage", ".cache"];
+const BULKY_GENERATED: u32 = 200;
+const BULKY_ANY: u32 = 2000;
+
+pub fn bulky_folders(changes: &[FileChange]) -> Vec<BulkyFolder> {
+    let mut counts: std::collections::HashMap<(&str, bool), u32> = std::collections::HashMap::new();
+    for c in changes.iter().filter(|c| c.kind == ChangeKind::New) {
+        let mut start = 0;
+        let mut found = None;
+        while let Some(len) = c.path[start..].find('/') {
+            let end = start + len;
+            if GENERATED_DIRS.contains(&&c.path[start..end]) {
+                found = Some((&c.path[..end], true));
+                break;
+            }
+            start = end + 1;
+        }
+        if let Some(key) = found.or_else(|| c.path.split_once('/').map(|(top, _)| (top, false))) {
+            *counts.entry(key).or_default() += 1;
         }
     }
-    Ok((h.finish(), list.len(), latest))
+    let mut out: Vec<BulkyFolder> = counts
+        .into_iter()
+        .filter(|((_, generated), n)| *n >= if *generated { BULKY_GENERATED } else { BULKY_ANY })
+        .map(|((path, _), files)| BulkyFolder { path: path.to_string(), files })
+        .collect();
+    out.sort_by(|a, b| b.files.cmp(&a.files).then(a.path.cmp(&b.path)));
+    out.truncate(3);
+    out
 }
 
 pub fn current_branch(repo: &Repository) -> AppResult<Option<String>> {
@@ -279,16 +358,43 @@ pub(crate) fn info(c: &git2::Commit, pushed: bool) -> CommitInfo {
     }
 }
 
-pub fn commit(repo: &Repository, paths: Option<&[String]>, message: &str, sig: &Signature) -> AppResult<CommitInfo> {
+#[derive(Debug, Clone, Copy)]
+pub enum Which<'a> {
+    All,
+    Only(&'a [String]),
+    Except(&'a [String]),
+}
+
+fn keep_as_saved(index: &mut git2::Index, head: Option<&git2::Tree>, path: &str) -> AppResult<()> {
+    let p = Path::new(path);
+    let Some(saved) = head.and_then(|t| t.get_path(p).ok()) else {
+        let _ = index.remove_path(p);
+        return Ok(());
+    };
+    let mode = saved.filemode() as u32;
+    if index.get_path(p, 0).is_some_and(|e| e.id == saved.id() && e.mode == mode) {
+        return Ok(());
+    }
+    let zero = git2::IndexTime::new(0, 0);
+    index.add(&git2::IndexEntry { ctime: zero, mtime: zero, dev: 0, ino: 0, mode, uid: 0, gid: 0, file_size: 0, id: saved.id(), flags: 0, flags_extended: 0, path: path.as_bytes().to_vec() })?;
+    Ok(())
+}
+
+pub fn commit(repo: &Repository, which: Which, message: &str, sig: &Signature) -> AppResult<CommitInfo> {
     let message = message.trim();
     if message.is_empty() {
         return Err(AppError::new("workspace.empty_message"));
     }
     let all = changes(repo)?;
-    let selected: Vec<&FileChange> = match paths {
-        Some(p) => all.iter().filter(|c| p.contains(&c.path)).collect(),
-        None => all.iter().collect(),
+    let named: HashSet<&str> = match which {
+        Which::All => HashSet::new(),
+        Which::Only(p) | Which::Except(p) => p.iter().map(String::as_str).collect(),
     };
+    let (selected, rest): (Vec<&FileChange>, Vec<&FileChange>) = all.iter().partition(|c| match which {
+        Which::All => true,
+        Which::Only(_) => named.contains(c.path.as_str()),
+        Which::Except(_) => !named.contains(c.path.as_str()),
+    });
     if selected.is_empty() {
         return Err(AppError::new("workspace.nothing_to_commit"));
     }
@@ -296,19 +402,15 @@ pub fn commit(repo: &Repository, paths: Option<&[String]>, message: &str, sig: &
         return Err(AppError::new("workspace.conflicts"));
     }
     let head = head_commit(repo);
+    let head_tree = head.as_ref().map(|h| h.tree()).transpose()?;
     let root = repo.workdir().map(Path::to_path_buf).ok_or_else(|| AppError::new("workspace.bare"))?;
     let mut index = repo.index()?;
-
-    let chosen: HashSet<&str> = selected.iter().map(|c| c.path.as_str()).collect();
-    for c in all.iter().filter(|c| !chosen.contains(c.path.as_str())) {
-        match &head {
-            Some(h) => repo.reset_default(Some(h.as_object()), [c.path.as_str()])?,
-            None => {
-                let _ = index.remove_path(Path::new(&c.path));
-            }
+    for c in rest {
+        keep_as_saved(&mut index, head_tree.as_ref(), &c.path)?;
+        if let Some(old) = &c.old_path {
+            keep_as_saved(&mut index, head_tree.as_ref(), old)?;
         }
     }
-    index = repo.index()?;
     for c in &selected {
         if let Some(old) = &c.old_path {
             let _ = index.remove_path(Path::new(old));
@@ -613,10 +715,12 @@ pub fn create_branch(repo: &Repository, name: &str, switch: bool) -> AppResult<(
 pub fn discard(repo: &Repository, paths: &[String]) -> AppResult<()> {
     let root = repo.workdir().map(Path::to_path_buf).ok_or_else(|| AppError::new("workspace.bare"))?;
     let all = changes(repo)?;
+    let wanted: HashSet<&str> = paths.iter().map(String::as_str).collect();
+    let head_tree = head_commit(repo).and_then(|h| h.tree().ok());
     let mut restore = Vec::new();
     let mut index = repo.index()?;
-    for c in all.iter().filter(|c| paths.contains(&c.path)) {
-        let in_head = head_commit(repo).and_then(|h| h.tree().ok()).is_some_and(|t| t.get_path(Path::new(&c.path)).is_ok());
+    for c in all.iter().filter(|c| wanted.contains(c.path.as_str())) {
+        let in_head = head_tree.as_ref().is_some_and(|t| t.get_path(Path::new(&c.path)).is_ok());
         if in_head {
             restore.push(c.path.clone());
         } else {
@@ -666,7 +770,6 @@ pub fn tree(repo: &Repository, dir: &str) -> AppResult<Vec<TreeEntry>> {
     let root = repo.workdir().map(Path::to_path_buf).ok_or_else(|| AppError::new("workspace.bare"))?;
     let dir = rel(dir);
     let index = repo.index()?;
-    let tracked_files: HashSet<String> = index.iter().map(|e| String::from_utf8_lossy(&e.path).into_owned()).collect();
     let mut out = Vec::new();
     for e in fs::read_dir(root.join(&dir))? {
         let e = e?;
@@ -677,7 +780,7 @@ pub fn tree(repo: &Repository, dir: &str) -> AppResult<Vec<TreeEntry>> {
         let path = if dir.is_empty() { name.clone() } else { format!("{dir}/{name}") };
         let meta = e.metadata()?;
         let is_dir = meta.is_dir();
-        let tracked = if is_dir { tracked_files.iter().any(|t| t.starts_with(&format!("{path}/"))) } else { tracked_files.contains(&path) };
+        let tracked = if is_dir { index.find_prefix(format!("{path}/")).is_ok() } else { index.get_path(Path::new(&path), 0).is_some() };
         out.push(TreeEntry {
             ignored: repo.is_path_ignored(&path).unwrap_or(false),
             size: if is_dir { 0 } else { meta.len() },
@@ -882,6 +985,111 @@ mod tests {
     }
 
     #[test]
+    #[ignore]
+    fn bench_scan() {
+        let dir = std::env::var("ZIT_BENCH_DIR").expect("ZIT_BENCH_DIR");
+        let repo = open(&dir).unwrap();
+        for _ in 0..3 {
+            let t = std::time::Instant::now();
+            let s = snapshot_if_changed(&repo, None).unwrap().unwrap();
+            println!("{} changes in {:?}", s.changes.len(), t.elapsed());
+        }
+    }
+
+    #[test]
+    fn renames_are_matched_only_in_small_lists() {
+        let t = Tmp::new("renames");
+        let repo = init(t.s()).unwrap();
+        for i in 0..3 {
+            t.write(&format!("old/{i}.txt"), &format!("some text in file {i}\n").repeat(10));
+        }
+        commit(&repo, Which::All, "init", &sig()).unwrap();
+        fs::rename(t.0.join("old"), t.0.join("moved")).unwrap();
+        let ch = changes(&repo).unwrap();
+        assert_eq!(ch.len(), 3);
+        assert!(ch.iter().all(|c| c.kind == ChangeKind::Renamed && c.old_path.as_deref().is_some_and(|p| p.starts_with("old/"))), "{ch:?}");
+
+        assert_eq!((ch[0].path.as_str(), ch[0].old_path.as_deref(), ch[0].size > 0), ("moved/0.txt", Some("old/0.txt"), true));
+        commit(&repo, Which::Only(&["moved/0.txt".into()]), "move one", &sig()).unwrap();
+        let saved = head_commit(&repo).unwrap().tree().unwrap();
+        assert!(saved.get_path(Path::new("moved/0.txt")).is_ok() && saved.get_path(Path::new("old/0.txt")).is_err(), "a rename is saved in one go");
+        assert_eq!(changes(&repo).unwrap().len(), 2);
+        discard(&repo, &["moved/1.txt".into()]).unwrap();
+        assert!(t.0.join("old/1.txt").exists() && !t.0.join("moved/1.txt").exists());
+
+        for i in 0..=RENAME_LIMIT {
+            t.write(&format!("junk/{i}.js"), "x");
+        }
+        let ch = changes(&repo).unwrap();
+        assert_eq!(ch.iter().filter(|c| c.kind == ChangeKind::Deleted).count(), 1);
+        assert!(ch.iter().all(|c| c.kind != ChangeKind::Renamed));
+        commit(&repo, Which::All, "move", &sig()).unwrap();
+        assert!(changes(&repo).unwrap().is_empty());
+    }
+
+    #[test]
+    fn unchanged_folders_give_no_snapshot() {
+        let t = Tmp::new("snapshot");
+        let repo = init(t.s()).unwrap();
+        t.write("a.txt", "a");
+        let first = snapshot_if_changed(&repo, None).unwrap().unwrap();
+        assert_eq!(first.changes.len(), 1);
+        assert!(snapshot_if_changed(&repo, Some(first.fingerprint)).unwrap().is_none());
+        t.write("a.txt", "longer");
+        let second = snapshot_if_changed(&repo, Some(first.fingerprint)).unwrap().unwrap();
+        assert_eq!(second.fingerprint.head, first.fingerprint.head);
+        commit(&repo, Which::All, "save", &sig()).unwrap();
+        let third = snapshot_if_changed(&repo, Some(second.fingerprint)).unwrap().unwrap();
+        assert!(third.changes.is_empty());
+        assert_ne!(third.fingerprint.head, second.fingerprint.head);
+    }
+
+    #[test]
+    fn commit_everything_except_some_files() {
+        let t = Tmp::new("except");
+        let repo = init(t.s()).unwrap();
+        for f in ["a.txt", "b.txt", "c.txt"] {
+            t.write(f, "v1");
+        }
+        commit(&repo, Which::Except(&["c.txt".into()]), "first", &sig()).unwrap();
+        assert_eq!(changes(&repo).unwrap().iter().map(|c| (c.path.as_str(), c.kind)).collect::<Vec<_>>(), [("c.txt", ChangeKind::New)]);
+
+        t.write("a.txt", "v2");
+        t.write("b.txt", "version 2");
+        let mut index = repo.index().unwrap();
+        index.add_path(Path::new("b.txt")).unwrap();
+        index.write().unwrap();
+        commit(&repo, Which::Except(&["b.txt".into(), "c.txt".into()]), "second", &sig()).unwrap();
+        let left: Vec<_> = changes(&repo).unwrap().into_iter().map(|c| (c.path, c.kind)).collect();
+        assert_eq!(left, [("b.txt".to_string(), ChangeKind::Modified), ("c.txt".to_string(), ChangeKind::New)], "a staged file that was unticked stays unsaved");
+        assert_eq!(fs::read_to_string(t.0.join("b.txt")).unwrap(), "version 2");
+    }
+
+    #[test]
+    fn bulky_folders_are_pointed_out() {
+        let new = |path: String| FileChange { path, kind: ChangeKind::New, old_path: None, size: 1 };
+        let mut list: Vec<_> = (0..BULKY_GENERATED).map(|i| new(format!("web/node_modules/p{i}/index.js"))).collect();
+        list.extend((0..BULKY_GENERATED).map(|i| new(format!("src/f{i}.ts"))));
+        assert_eq!(bulky_folders(&list), [BulkyFolder { path: "web/node_modules".into(), files: BULKY_GENERATED }]);
+        list.extend((0..BULKY_ANY).map(|i| new(format!("photos/{i}.jpg"))));
+        assert_eq!(bulky_folders(&list)[0], BulkyFolder { path: "photos".into(), files: BULKY_ANY });
+        assert!(bulky_folders(&[new("dist".into())]).is_empty());
+    }
+
+    #[test]
+    fn tree_knows_what_is_on_github() {
+        let t = Tmp::new("tree");
+        let repo = init(t.s()).unwrap();
+        t.write("src/a.rs", "x");
+        commit(&repo, Which::All, "init", &sig()).unwrap();
+        t.write("src-old/b.rs", "x");
+        t.write("new.txt", "x");
+        let e = tree(&repo, "").unwrap();
+        assert_eq!(e.iter().map(|e| (e.name.as_str(), e.tracked)).collect::<Vec<_>>(), [("src", true), ("src-old", false), ("new.txt", false)]);
+        assert!(tree(&repo, "src").unwrap()[0].tracked);
+    }
+
+    #[test]
     fn get_latest_with_unrelated_histories() {
         let remote = Tmp::new("unrel-remote");
         Repository::init_bare(remote.s()).unwrap();
@@ -889,14 +1097,14 @@ mod tests {
         let w = init(web.s()).unwrap();
         set_remote(&w, "origin", remote.s()).unwrap();
         web.write("a.txt", "same");
-        commit(&w, None, "Add files via upload", &sig()).unwrap();
+        commit(&w, Which::All, "Add files via upload", &sig()).unwrap();
         push(&w, "origin", None).unwrap();
 
         let t = Tmp::new("unrel-local");
         let repo = init(t.s()).unwrap();
         set_remote(&repo, "origin", remote.s()).unwrap();
         t.write("a.txt", "same");
-        commit(&repo, None, "local version", &sig()).unwrap();
+        commit(&repo, Which::All, "local version", &sig()).unwrap();
         assert_eq!(push(&repo, "origin", None).unwrap_err().code, "workspace.push_rejected");
         fetch(&repo, "origin", None).unwrap();
         let r = get_latest(&repo, "origin", "main", &sig());
@@ -915,7 +1123,7 @@ mod tests {
             set_remote(&w, "origin", remote.s()).unwrap();
             web.write("a.txt", "same");
             web.write("docs/only-on-github.md", "hi");
-            commit(&w, None, "Add files via upload", &sig()).unwrap();
+            commit(&w, Which::All, "Add files via upload", &sig()).unwrap();
             push(&w, "origin", None).unwrap();
 
             let t = Tmp::new("adopt-local");
@@ -939,7 +1147,7 @@ mod tests {
                 want.insert(0, ("a.txt".to_string(), ChangeKind::Modified));
             }
             assert_eq!(ch, want, "{case}");
-            commit(&repo, None, "my changes", &sig()).unwrap();
+            commit(&repo, Which::All, "my changes", &sig()).unwrap();
             push(&repo, "origin", None).unwrap();
         }
     }
@@ -952,13 +1160,13 @@ mod tests {
         let repo = init(t.s()).unwrap();
         set_remote(&repo, "origin", remote.s()).unwrap();
         t.write("a.txt", "1");
-        commit(&repo, None, "base", &sig()).unwrap();
+        commit(&repo, Which::All, "base", &sig()).unwrap();
         push(&repo, "origin", None).unwrap();
         let other = Tmp::new("way-other");
         let o = clone(remote.s(), &other.0, None).unwrap();
         other.write("same.txt", "x");
         other.write("diff.txt", "theirs");
-        commit(&o, None, "added on GitHub", &sig()).unwrap();
+        commit(&o, Which::All, "added on GitHub", &sig()).unwrap();
         push(&o, "origin", None).unwrap();
 
         t.write("same.txt", "x");
@@ -993,11 +1201,11 @@ mod tests {
         assert_eq!(ch.iter().map(|c| (c.path.as_str(), c.kind)).collect::<Vec<_>>(), [("a.txt", ChangeKind::New), ("src/b.rs", ChangeKind::New)]);
         assert_eq!(suggest_message(&ch), "Add a.txt and b.rs");
 
-        commit(&repo, Some(&["a.txt".into()]), "first", &sig()).unwrap();
+        commit(&repo, Which::Only(&["a.txt".into()]), "first", &sig()).unwrap();
         assert_eq!(changes(&repo).unwrap().iter().map(|c| c.path.as_str()).collect::<Vec<_>>(), ["src/b.rs"]);
-        commit(&repo, None, "second", &sig()).unwrap();
+        commit(&repo, Which::All, "second", &sig()).unwrap();
         assert!(changes(&repo).unwrap().is_empty());
-        assert_eq!(commit(&repo, None, "nothing", &sig()).unwrap_err().code, "workspace.nothing_to_commit");
+        assert_eq!(commit(&repo, Which::All, "nothing", &sig()).unwrap_err().code, "workspace.nothing_to_commit");
         t.write("a.txt", "changed");
         fs::remove_file(t.0.join("src/b.rs")).unwrap();
         let kinds: Vec<_> = changes(&repo).unwrap().iter().map(|c| c.kind).collect();
@@ -1011,7 +1219,7 @@ mod tests {
         let t = Tmp::new("discard");
         let repo = init(t.s()).unwrap();
         t.write("keep.txt", "v1");
-        commit(&repo, None, "init", &sig()).unwrap();
+        commit(&repo, Which::All, "init", &sig()).unwrap();
         t.write("keep.txt", "v2");
         t.write("new.txt", "junk");
         discard(&repo, &["keep.txt".into(), "new.txt".into()]).unwrap();
@@ -1027,7 +1235,7 @@ mod tests {
         t.write("secret.env", "x");
         t.write("logs/a.log", "x");
         t.write("app.js", "x");
-        commit(&repo, None, "init", &sig()).unwrap();
+        commit(&repo, Which::All, "init", &sig()).unwrap();
 
         let r = set_shared(t.s(), "secret.env", false, false).unwrap();
         assert!(r.ok && r.untracked);
@@ -1076,11 +1284,11 @@ mod tests {
         let t = Tmp::new("branch");
         let repo = init(t.s()).unwrap();
         t.write("f.txt", "main");
-        commit(&repo, None, "init", &sig()).unwrap();
+        commit(&repo, Which::All, "init", &sig()).unwrap();
         create_branch(&repo, "feature/x", true).unwrap();
         assert_eq!(current_branch(&repo).unwrap().as_deref(), Some("feature/x"));
         t.write("f.txt", "feature");
-        commit(&repo, None, "on feature", &sig()).unwrap();
+        commit(&repo, Which::All, "on feature", &sig()).unwrap();
         switch_branch(&repo, "main").unwrap();
         assert_eq!(fs::read_to_string(t.0.join("f.txt")).unwrap(), "main");
 
@@ -1102,7 +1310,7 @@ mod tests {
         let ra = init(a.s()).unwrap();
         set_remote(&ra, "origin", bare.s()).unwrap();
         a.write("hello.txt", "hi\n");
-        commit(&ra, None, "first", &sig()).unwrap();
+        commit(&ra, Which::All, "first", &sig()).unwrap();
         push(&ra, "origin", None).unwrap();
 
         let dest = Tmp::new("clone-dest");
@@ -1129,7 +1337,7 @@ mod tests {
         let ra = init(a.s()).unwrap();
         set_remote(&ra, "origin", &url).unwrap();
         a.write("shared.txt", "line1\n");
-        commit(&ra, None, "base", &sig()).unwrap();
+        commit(&ra, Which::All, "base", &sig()).unwrap();
         push(&ra, "origin", None).unwrap();
         assert_eq!(ahead_behind(&ra, "origin", "main").unwrap(), Some((0, 0)));
         assert!(history(&ra, 5, Some("origin")).unwrap()[0].pushed);
@@ -1141,7 +1349,7 @@ mod tests {
         assert_eq!(get_latest(&rb, "origin", "main", &sig()).unwrap(), UpdateKind::FastForward);
         assert_eq!(fs::read_to_string(b.0.join("shared.txt")).unwrap(), "line1\n");
         b.write("other.txt", "from b");
-        commit(&rb, None, "b adds other", &sig()).unwrap();
+        commit(&rb, Which::All, "b adds other", &sig()).unwrap();
         push(&rb, "origin", None).unwrap();
 
         fetch(&ra, "origin", None).unwrap();
@@ -1151,11 +1359,11 @@ mod tests {
         assert_eq!(get_latest(&ra, "origin", "main", &sig()).unwrap(), UpdateKind::UpToDate);
 
         a.write("a-only.txt", "a");
-        commit(&ra, None, "a work", &sig()).unwrap();
+        commit(&ra, Which::All, "a work", &sig()).unwrap();
         fetch(&rb, "origin", None).unwrap();
         get_latest(&rb, "origin", "main", &sig()).unwrap();
         b.write("b-only.txt", "b");
-        commit(&rb, None, "b work", &sig()).unwrap();
+        commit(&rb, Which::All, "b work", &sig()).unwrap();
         push(&rb, "origin", None).unwrap();
 
         assert!(matches!(push(&ra, "origin", None).unwrap_err().code.as_str(), "workspace.push_rejected" | "workspace.git"));
@@ -1170,7 +1378,7 @@ mod tests {
         create_branch(&ra, "side", true).unwrap();
         assert!(history(&ra, 5, Some("origin")).unwrap().iter().all(|c| c.pushed));
         a.write("side.txt", "s");
-        commit(&ra, None, "side work", &sig()).unwrap();
+        commit(&ra, Which::All, "side work", &sig()).unwrap();
         let h = history(&ra, 5, Some("origin")).unwrap();
         assert!(!h[0].pushed && h[1].pushed);
         switch_branch(&ra, "main").unwrap();
@@ -1178,10 +1386,10 @@ mod tests {
         fetch(&rb, "origin", None).unwrap();
         get_latest(&rb, "origin", "main", &sig()).unwrap();
         b.write("shared.txt", "from b\n");
-        commit(&rb, None, "b edits shared", &sig()).unwrap();
+        commit(&rb, Which::All, "b edits shared", &sig()).unwrap();
         push(&rb, "origin", None).unwrap();
         a.write("shared.txt", "from a\n");
-        commit(&ra, None, "a edits shared", &sig()).unwrap();
+        commit(&ra, Which::All, "a edits shared", &sig()).unwrap();
         fetch(&ra, "origin", None).unwrap();
         let e = get_latest(&ra, "origin", "main", &sig()).unwrap_err();
         assert_eq!(e.code, "workspace.conflicts");

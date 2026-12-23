@@ -85,7 +85,7 @@ export function SearchPage() {
 
   return (
     <div className="relative flex h-full flex-col">
-      <PageHeader kicker={t("kicker")} title={t("title")} meta={<span>{t("subtitle")}</span>} />
+      <PageHeader title={t("title")} meta={<span>{t("subtitle")}</span>} />
       <div className="space-y-2.5 border-b border-line bg-surface px-4 py-3">
         <form
           className="flex gap-2"
@@ -145,7 +145,7 @@ export function SearchPage() {
                 key={h}
                 onClick={() => s.set({ q: toggleHint(s.q, h) })}
                 className={cn(
-                  "num h-6 cursor-default rounded-[3px] border px-1.5 text-[11px]",
+                  "num h-6 cursor-default rounded-[var(--radius-sm)] border px-1.5 text-[11px]",
                   on
                     ? "border-accent text-accent"
                     : "border-line text-dim hover:border-accent hover:text-accent",
@@ -246,10 +246,10 @@ function HitRow({ h }: { h: Hit }) {
   return (
     <button
       onClick={() => openHit(h)}
-      className="grid w-full cursor-default grid-cols-[18px_minmax(0,1fr)_auto] gap-3 border-b border-line px-4 py-2.5 text-left hover:bg-surface-2"
+      className="lazy-row grid w-full cursor-default grid-cols-[18px_minmax(0,1fr)_auto] gap-3 border-b border-line px-4 py-2.5 text-left hover:bg-surface-2"
     >
       {h.avatar ? (
-        <img src={h.avatar} alt="" className="mt-0.5 size-4 rounded-[3px]" loading="lazy" />
+        <img src={h.avatar} alt="" className="mt-0.5 size-4 rounded-[var(--radius-sm)]" loading="lazy" />
       ) : (
         <Icon size={14} className="mt-0.5 text-faint" />
       )}
@@ -267,13 +267,13 @@ function HitRow({ h }: { h: Hit }) {
           {h.repo && h.kind !== "repos" && <span className="num">{h.repo}</span>}
           {h.number != null && <span className="num">#{h.number}</span>}
           {h.subtitle && <span className={cn("truncate", h.kind === "code" && "num")}>{h.subtitle}</span>}
-          {h.sha && h.kind === "commits" && <span className="num">{h.sha.slice(0, 7)}</span>}
+          {h.sha && h.kind === "commits" && <span className="font-mono">{h.sha.slice(0, 7)}</span>}
           {h.language && <span>{h.language}</span>}
         </span>
         {h.fragments.slice(0, 2).map((f, i) => (
           <span
             key={i}
-            className="num mt-1 block max-h-[72px] overflow-hidden rounded-[3px] border border-line bg-surface-2 px-2 py-1 text-[11px] leading-[16px] whitespace-pre-wrap text-dim"
+            className="num mt-1 block max-h-[72px] overflow-hidden rounded-[var(--radius-sm)] border border-line bg-surface-2 px-2 py-1 text-[11px] leading-[16px] whitespace-pre-wrap text-dim"
           >
             {runs(f.text, f.matches).map((r, j) =>
               r.hit ? (
@@ -320,7 +320,7 @@ function Recent({ onPick }: { onPick: (kind: SearchKind, q: string) => void }) {
             return (
               <div
                 key={`${r.kind}:${r.q}`}
-                className="group flex h-9 items-center gap-2.5 rounded-[3px] px-2 hover:bg-surface-2"
+                className="group flex h-9 items-center gap-2.5 rounded-[var(--radius-sm)] px-2 hover:bg-surface-2"
               >
                 <button
                   onClick={() => onPick(r.kind, r.q)}
@@ -357,7 +357,7 @@ function Recent({ onPick }: { onPick: (kind: SearchKind, q: string) => void }) {
           <button
             key={`${r.kind}:${r.q}`}
             onClick={() => onPick(r.kind, r.q)}
-            className="flex h-9 w-full cursor-default items-center gap-2.5 rounded-[3px] px-2 text-left hover:bg-surface-2"
+            className="flex h-9 w-full cursor-default items-center gap-2.5 rounded-[var(--radius-sm)] px-2 text-left hover:bg-surface-2"
           >
             <History size={13} className="text-faint" />
             <Icon size={13} className="text-dim" />

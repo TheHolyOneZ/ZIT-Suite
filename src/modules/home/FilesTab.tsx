@@ -1,22 +1,25 @@
-import { useEffect, useMemo, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronDown, ChevronRight, EyeOff, File, Folder, Info } from "lucide-react";
-import { commands, unwrap, type TreeEntry, type Workspace, type WorkspaceStatus } from "@/core/ipc";
+import {
+  commands,
+  unwrap,
+  type ChangeKind,
+  type TreeEntry,
+  type Workspace,
+  type WorkspaceStatus,
+} from "@/core/ipc";
 import { toastError } from "@/core/errors";
 import { cn } from "@/core/cn";
 import { toast } from "@/core/store/toasts";
-import { Badge, Button, Checkbox, Plotter, Segmented } from "@/ui";
-import { refreshLocal, useGitignore, useSuggestions, useTree } from "./api";
+import { Badge, Button, Checkbox, Plotter, Segmented, VirtualRows } from "@/ui";
+import { refreshLocal, useGitignore, useSuggestions, useTrees } from "./api";
+import { fileRows, type FileFilter } from "./fileRows";
 import { formatBytes, isSensitive, KIND_MARK } from "./model";
 import { GitTerm } from "./parts";
 
-type Filter = "all" | "shared" | "notShared";
-
 export function FilesTab({ ws, status }: { ws: Workspace; status: WorkspaceStatus }) {
   const { t } = useTranslation(["home", "common"]);
-  const [filter, setFilter] = useState<Filter>("all");
-  const changed = useMemo(() => new Map(status.changes.map((c) => [c.path, c.kind])), [status.changes]);
-
   return (
     <div className="mx-auto max-w-[900px] space-y-4 p-4">
       <p className="flex items-center gap-2 text-[12.5px] text-dim">
@@ -25,20 +28,7 @@ export function FilesTab({ ws, status }: { ws: Workspace; status: WorkspaceStatu
         <GitTerm term="gitignore" />
       </p>
       <Suggestions ws={ws} />
-      <div className="rounded-[var(--radius)] border border-line bg-surface">
-        <div className="flex items-center border-b border-line px-3 py-1.5">
-          <Segmented<Filter>
-            size="sm"
-            value={filter}
-            onChange={setFilter}
-            options={(["all", "shared", "notShared"] as const).map((f) => ({
-              value: f,
-              label: t(`files.filter.${f}`),
-            }))}
-          />
-        </div>
-        <Dir ws={ws} dir="" depth={0} filter={filter} changed={changed} parentIgnored={false} />
-      </div>
+      <Files ws={ws} status={status} />
       <GitignoreEditor ws={ws} />
     </div>
   );
@@ -78,7 +68,7 @@ function Suggestions({ ws }: { ws: Workspace }) {
             }
             label={
               <span className="flex min-w-0 items-center gap-1.5">
-                <span className="num text-[12px]">{s.pattern}</span>
+                <span className="font-mono text-[12px]">{s.pattern}</span>
                 <Badge tone={s.reason === "secrets" ? "danger" : undefined}>
                   {t(`suggest.${s.reason as "deps"}`)}
                 </Badge>
@@ -101,74 +91,90 @@ function Suggestions({ ws }: { ws: Workspace }) {
   );
 }
 
-function Dir({
-  ws,
-  dir,
-  depth,
-  filter,
-  changed,
-  parentIgnored,
-}: {
-  ws: Workspace;
-  dir: string;
-  depth: number;
-  filter: Filter;
-  changed: Map<string, string>;
-  parentIgnored: boolean;
-}) {
+function Files({ ws, status }: { ws: Workspace; status: WorkspaceStatus }) {
   const { t } = useTranslation("home");
-  const { data, isLoading } = useTree(ws.id, dir);
-  if (isLoading)
-    return (
-      <div className="py-2" style={{ paddingLeft: 12 + depth * 18 }}>
-        <Plotter />
-      </div>
-    );
-  const rows = (data ?? []).filter(
-    (e) => filter === "all" || (filter === "shared" ? !e.ignored : e.ignored) || e.dir,
+  const [filter, setFilter] = useState<FileFilter>("all");
+  const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
+  const changed = useMemo(() => new Map(status.changes.map((c) => [c.path, c.kind])), [status.changes]);
+  const dirs = useMemo(() => ["", ...opened], [opened]);
+  const trees = useTrees(ws.id, dirs);
+  const rows = useMemo(
+    () => fileRows(new Map(dirs.map((d, i) => [d, trees[i]])), opened, filter),
+    [dirs, trees, opened, filter],
   );
-  if (!rows.length)
-    return (
-      <div className="py-1.5 text-[11.5px] text-faint" style={{ paddingLeft: 34 + depth * 18 }}>
-        {t("files.emptyDir")}
-      </div>
-    );
+  const onOpen = useCallback(
+    (path: string) =>
+      setOpened((s) => {
+        const n = new Set(s);
+        if (!n.delete(path)) n.add(path);
+        return n;
+      }),
+    [],
+  );
   return (
-    <>
-      {rows.map((e) => (
-        <Row
-          key={e.path}
-          ws={ws}
-          e={e}
-          depth={depth}
-          filter={filter}
-          changed={changed}
-          parentIgnored={parentIgnored}
+    <div className="overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface">
+      <div className="flex items-center border-b border-line px-3 py-2">
+        <Segmented<FileFilter>
+          size="sm"
+          value={filter}
+          onChange={setFilter}
+          options={(["all", "shared", "notShared"] as const).map((f) => ({
+            value: f,
+            label: t(`files.filter.${f}`),
+          }))}
         />
-      ))}
-    </>
+      </div>
+      <VirtualRows
+        count={rows.length}
+        rowHeight={31}
+        rowKey={(i) => rows[i].key}
+        fit
+        className="max-h-[62vh]"
+      >
+        {(i) => {
+          const r = rows[i];
+          if (r.kind !== "entry")
+            return (
+              <div className="py-2 text-[12px] text-faint" style={{ paddingLeft: 34 + r.depth * 18 }}>
+                {r.kind === "loading" ? <Plotter /> : t("files.emptyDir")}
+              </div>
+            );
+          return (
+            <Row
+              ws={ws}
+              e={r.entry}
+              depth={r.depth}
+              open={opened.has(r.entry.path)}
+              onOpen={onOpen}
+              kind={changed.get(r.entry.path)}
+              parentIgnored={r.parentIgnored}
+            />
+          );
+        }}
+      </VirtualRows>
+    </div>
   );
 }
 
-function Row({
+const Row = memo(function Row({
   ws,
   e,
   depth,
-  filter,
-  changed,
+  open,
+  onOpen,
+  kind,
   parentIgnored,
 }: {
   ws: Workspace;
   e: TreeEntry;
   depth: number;
-  filter: Filter;
-  changed: Map<string, string>;
+  open: boolean;
+  onOpen: (path: string) => void;
+  kind: ChangeKind | undefined;
   parentIgnored: boolean;
 }) {
   const { t } = useTranslation("home");
-  const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
-  const kind = changed.get(e.path) as keyof typeof KIND_MARK | undefined;
   const ignored = e.ignored || parentIgnored;
 
   const toggle = async (shared: boolean) => {
@@ -186,70 +192,59 @@ function Row({
   };
 
   return (
-    <>
-      <div
-        className={cn(
-          "group flex items-center gap-2 border-b border-line py-1 pr-3 hover:bg-surface-2",
-          ignored && "text-faint",
-        )}
-        style={{ paddingLeft: 10 + depth * 18 }}
-      >
-        <button
-          className={cn(
-            "flex size-4 shrink-0 cursor-default items-center justify-center text-faint",
-            !e.dir && "invisible",
-          )}
-          onClick={() => setOpen(!open)}
-        >
-          {open ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
-        </button>
-        <span className={busy || parentIgnored ? "pointer-events-none opacity-50" : undefined}>
-          <Checkbox checked={!ignored} onChange={(v) => void toggle(v)} />
-        </span>
-        {e.dir ? (
-          <Folder size={13} className={ignored ? "text-faint" : "text-info"} />
-        ) : (
-          <File size={13} className="text-faint" />
-        )}
-        <button
-          className="num min-w-0 flex-1 cursor-default truncate text-left text-[12.5px]"
-          onClick={() => e.dir && setOpen(!open)}
-          title={e.path}
-        >
-          {e.name}
-        </button>
-        {kind && (
-          <span
-            className="num text-[12px] font-semibold"
-            style={{ color: `var(--${KIND_MARK[kind].tone})` }}
-            title={t(`changes.kinds.${kind}`)}
-          >
-            {KIND_MARK[kind].sign}
-          </span>
-        )}
-        {!e.dir && isSensitive(e.path) && !ignored && <Badge tone="danger">{t("changes.sensitive")}</Badge>}
-        {ignored ? (
-          <span className="text-[10.5px]">{t("files.notShared")}</span>
-        ) : (
-          e.tracked && <span className="text-[10.5px] text-ok">{t("files.onGitHub")}</span>
-        )}
-        <span className="num w-[60px] shrink-0 text-right text-[10.5px] text-faint">
-          {e.dir ? "" : formatBytes(e.size)}
-        </span>
-      </div>
-      {e.dir && open && (
-        <Dir
-          ws={ws}
-          dir={e.path}
-          depth={depth + 1}
-          filter={filter}
-          changed={changed}
-          parentIgnored={ignored}
-        />
+    <div
+      className={cn(
+        "flex h-[31px] items-center gap-2 border-b border-line pr-3 hover:bg-surface-2",
+        ignored && "text-faint",
       )}
-    </>
+      style={{ paddingLeft: 10 + depth * 18 }}
+    >
+      <button
+        className={cn(
+          "flex size-4 shrink-0 cursor-default items-center justify-center text-faint",
+          !e.dir && "invisible",
+        )}
+        aria-expanded={e.dir ? open : undefined}
+        onClick={() => onOpen(e.path)}
+      >
+        {open ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
+      </button>
+      <span className={cn("flex", (busy || parentIgnored) && "pointer-events-none opacity-50")}>
+        <Checkbox checked={!ignored} onChange={(v) => void toggle(v)} />
+      </span>
+      {e.dir ? (
+        <Folder size={14} className={ignored ? "shrink-0 text-faint" : "shrink-0 text-info"} />
+      ) : (
+        <File size={14} className="shrink-0 text-faint" />
+      )}
+      <button
+        className="min-w-0 flex-1 cursor-default truncate text-left text-[13px]"
+        onClick={() => e.dir && onOpen(e.path)}
+        title={e.path}
+      >
+        {e.name}
+      </button>
+      {kind && (
+        <span
+          className="font-mono text-[12px] font-semibold"
+          style={{ color: `var(--${KIND_MARK[kind].tone})` }}
+          title={t(`changes.kinds.${kind}`)}
+        >
+          {KIND_MARK[kind].sign}
+        </span>
+      )}
+      {!e.dir && isSensitive(e.path) && !ignored && <Badge tone="danger">{t("changes.sensitive")}</Badge>}
+      {ignored ? (
+        <span className="text-[12px]">{t("files.notShared")}</span>
+      ) : (
+        e.tracked && <span className="text-[12px] text-dim">{t("files.onGitHub")}</span>
+      )}
+      <span className="num w-[60px] shrink-0 text-right text-[12px] text-faint">
+        {e.dir ? "" : formatBytes(e.size)}
+      </span>
+    </div>
   );
-}
+});
 
 function GitignoreEditor({ ws }: { ws: Workspace }) {
   const { t } = useTranslation("home");
@@ -280,7 +275,7 @@ function GitignoreEditor({ ws }: { ws: Workspace }) {
           onChange={(e) => setText(e.target.value)}
           rows={10}
           spellCheck={false}
-          className="num w-full resize-y rounded-[var(--radius)] border border-line-strong bg-surface-2 px-2.5 py-2 text-[12px] outline-none focus:border-accent"
+          className="font-mono w-full resize-y rounded-[var(--radius)] border border-line-strong bg-surface-2 px-2.5 py-2 text-[12px] outline-none focus:border-accent"
         />
         <div className="flex justify-end">
           <Button size="sm" variant="primary" disabled={text === data} onClick={() => void save()}>

@@ -27,7 +27,7 @@ export function ShortcutsOverlay() {
   );
 
   return (
-    <Dialog open={open} onClose={() => setUi({ shortcutsOpen: false })} kicker={t("shortcuts.kicker")} title={t("shell.shortcuts")} width={620}>
+    <Dialog open={open} onClose={() => setUi({ shortcutsOpen: false })} title={t("shell.shortcuts")} width={620}>
       <div className="grid grid-cols-2 gap-x-8">
         <div>
           <div className="annot mb-1">{t("shortcuts.global")}</div>

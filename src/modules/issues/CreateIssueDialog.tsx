@@ -122,7 +122,6 @@ export function CreateIssueDialog() {
     <Dialog
       open={open}
       onClose={() => set({ createOpen: false })}
-      kicker={t("create.kicker")}
       title={t("create.title")}
       width={720}
       footer={
@@ -158,7 +157,7 @@ export function CreateIssueDialog() {
                   onClick={() => applyTemplate(tpl)}
                   title={tpl?.about || undefined}
                   className={cn(
-                    "inline-flex h-7 cursor-default items-center gap-1.5 rounded-[3px] border px-2 text-[12px]",
+                    "inline-flex h-7 cursor-default items-center gap-1.5 rounded-[var(--radius-sm)] border px-2 text-[12px]",
                     template === (tpl?.file ?? null)
                       ? "border-accent bg-surface-2 text-text"
                       : "border-line text-dim hover:text-text",

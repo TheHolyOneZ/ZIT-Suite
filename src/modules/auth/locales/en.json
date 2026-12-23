@@ -1,7 +1,6 @@
 {
   "title": "Connect GitHub",
   "back": "Back",
-  "sheet": "Sheet 01 — Access",
   "addKicker": "Add another account",
   "kicker": "Sign in",
   "subtitle": "Connect a GitHub account to start managing your repositories. You can add more accounts later.",
@@ -35,10 +34,5 @@
     "manage": "Manage",
     "ship": "Ship"
   },
-  "tagline": "One workbench for every repository you own — inspect, clean up and ship in bulk, safely.",
-  "titleBlock": {
-    "drawing": "Drawing",
-    "sheet": "Sheet",
-    "scale": "Scale"
-  }
+  "tagline": "One workbench for every repository you own — inspect, clean up and ship in bulk, safely."
 }

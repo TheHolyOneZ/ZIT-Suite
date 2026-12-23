@@ -25,6 +25,7 @@ export interface SettingsState {
   disabledModules: string[];
   moduleSettings: Record<string, Record<string, unknown>>;
   lastModule: string;
+  sidebarCollapsed: boolean | null;
   set: (patch: Partial<SettingsState>) => void;
   setModuleSetting: (moduleId: string, key: string, value: unknown) => void;
   toggleModule: (moduleId: string) => void;
@@ -44,6 +45,7 @@ export const useSettings = create<SettingsState>()(
       disabledModules: [],
       moduleSettings: {},
       lastModule: "repos",
+      sidebarCollapsed: null,
       set: (patch) => set(patch),
       setModuleSetting: (moduleId, key, value) =>
         set((s) => ({

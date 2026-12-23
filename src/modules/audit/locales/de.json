@@ -1,7 +1,6 @@
 {
   "title": "Code-Audit",
   "nav": "Audit",
-  "kicker": "Verwalten",
   "subtitle": "Wähle ein Repository und sieh, woraus es besteht — Zeilen, Dateien, Verlauf, wie tree mit Zahlen.",
   "pick": "Repository wählen…",
   "analyze": "Analysieren",

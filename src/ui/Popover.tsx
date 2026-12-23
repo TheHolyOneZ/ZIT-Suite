@@ -105,7 +105,7 @@ export function MenuItem({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "flex h-8 w-full items-center gap-2.5 rounded-[3px] px-2 text-left text-[13px] cursor-default disabled:opacity-40",
+        "flex h-8 w-full items-center gap-2.5 rounded-[var(--radius-sm)] px-2 text-left text-[13px] cursor-default disabled:opacity-40",
         danger ? "text-danger hover:bg-[color-mix(in_srgb,var(--danger)_10%,transparent)]" : "text-text hover:bg-surface-2",
         active && "bg-surface-2",
       )}

@@ -194,7 +194,7 @@ export function ReleaseDialog({
       open
       onClose={busy === "save" ? () => undefined : onClose}
       width={filesOnly ? 560 : 860}
-      kicker={repo}
+      context={repo}
       title={
         req.mode === "create"
           ? t("releases.newTitle")
@@ -260,7 +260,7 @@ export function ReleaseDialog({
                       <button
                         key={k}
                         onClick={() => set({ tag_name: next[k] })}
-                        className="num h-6 cursor-default rounded-[3px] border border-line px-1.5 text-[11px] text-dim hover:border-accent hover:text-accent"
+                        className="num h-6 cursor-default rounded-[var(--radius-sm)] border border-line px-1.5 text-[11px] text-dim hover:border-accent hover:text-accent"
                         title={t(`releases.bump.${k}`)}
                       >
                         {next[k]}
@@ -351,7 +351,10 @@ export function ReleaseDialog({
             </Label>
             <div className="space-y-1">
               {files.map((p) => (
-                <div key={p} className="flex items-center gap-2 rounded-[3px] border border-line px-2 py-1">
+                <div
+                  key={p}
+                  className="flex items-center gap-2 rounded-[var(--radius-sm)] border border-line px-2 py-1"
+                >
                   <Paperclip size={12} className="shrink-0 text-faint" />
                   <span className="num min-w-0 flex-1 truncate text-[12px]" title={p}>
                     {fileName(p)}

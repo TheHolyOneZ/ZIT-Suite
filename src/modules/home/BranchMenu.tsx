@@ -16,7 +16,7 @@ export function BranchMenu({ ws, current }: { ws: Workspace; current: string | n
   const [open, setOpen] = useState(false);
   const branches = useBranches(ws.id, open);
 
-  const unsaved = useStatus(ws.id).data?.changes.length ?? 0;
+  const unsaved = useStatus(ws.id).data?.total ?? 0;
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const defaultBranch = useRepoList().data?.find((r) => r.full_name === ws.push_repo)?.default_branch;
@@ -68,7 +68,7 @@ export function BranchMenu({ ws, current }: { ws: Workspace; current: string | n
       trigger={(p) => (
         <button
           {...p}
-          className="num inline-flex h-[22px] max-w-[220px] cursor-default items-center gap-1 rounded-[3px] border border-line-strong bg-surface-2 px-1.5 text-[11.5px] hover:border-accent"
+          className="num inline-flex h-[22px] max-w-[220px] cursor-default items-center gap-1 rounded-[var(--radius-sm)] border border-line-strong bg-surface-2 px-1.5 text-[11.5px] hover:border-accent"
           title={t("branch.label")}
         >
           <GitBranch size={11} className="shrink-0 text-faint" />
@@ -102,13 +102,13 @@ export function BranchMenu({ ws, current }: { ws: Workspace; current: string | n
                     </span>
                     <span className="num min-w-0 flex-1 truncate text-[12.5px]">{b.name}</span>
                     {b.ahead > 0 && (
-                      <span className="flex items-center text-[10.5px] text-accent">
+                      <span className="flex items-center text-[11px] text-accent">
                         <ArrowUp size={10} />
                         {b.ahead}
                       </span>
                     )}
                     {b.behind > 0 && (
-                      <span className="flex items-center text-[10.5px] text-info">
+                      <span className="flex items-center text-[11px] text-info">
                         <ArrowDown size={10} />
                         {b.behind}
                       </span>

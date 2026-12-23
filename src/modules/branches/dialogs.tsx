@@ -90,7 +90,7 @@ export function NewBranchDialog({
       open
       onClose={onClose}
       width={480}
-      kicker={repo}
+      context={repo}
       title={t("new.title")}
       footer={
         <>
@@ -167,7 +167,7 @@ export function RenameDialog({
       open
       onClose={onClose}
       width={480}
-      kicker={repo}
+      context={repo}
       title={t("rename.title", { name: branch })}
       footer={
         <>
@@ -247,7 +247,7 @@ export function ProtectionForm({
             {p.contexts.map((c) => (
               <span
                 key={c}
-                className="num inline-flex items-center gap-1 rounded-[3px] border border-line-strong bg-surface-2 px-1.5 py-0.5 text-[11.5px]"
+                className="num inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-line-strong bg-surface-2 px-1.5 py-0.5 text-[11.5px]"
               >
                 {c}
                 <button
@@ -289,7 +289,7 @@ export function ProtectionForm({
                 .map((s) => (
                   <button
                     key={s}
-                    className="num cursor-default rounded-[3px] border border-dashed border-line-strong px-1.5 py-0.5 hover:border-accent hover:text-text"
+                    className="num cursor-default rounded-[var(--radius-sm)] border border-dashed border-line-strong px-1.5 py-0.5 hover:border-accent hover:text-text"
                     onClick={() => addCheck(s)}
                   >
                     + {s}
@@ -303,7 +303,7 @@ export function ProtectionForm({
       <Row k="linear_history" />
       <Row k="enforce_admins" />
       <div className="border-t border-line pt-2.5">
-        <div className="annot mb-1.5 !text-[9.5px]">{t("rules.allow")}</div>
+        <div className="annot mb-1.5">{t("rules.allow")}</div>
         <div className="space-y-2.5">
           <Row k="force_pushes" />
           <Row k="deletions" />
@@ -364,7 +364,7 @@ export function ProtectDialog({
       open
       onClose={onClose}
       width={620}
-      kicker={repo}
+      context={repo}
       title={t("protect.title", { name: branch.name })}
       footer={
         <>

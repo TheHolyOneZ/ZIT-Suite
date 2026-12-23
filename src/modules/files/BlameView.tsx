@@ -35,7 +35,7 @@ export function BlameView({
   if (q.error) return <EmptyState title={errorMessage(q.error)} body={t("blame.note")} />;
   const ranges = q.data ?? [];
   return (
-    <div className="num h-full overflow-auto text-[12px] leading-[19px]">
+    <div className="font-mono h-full overflow-auto text-[12px] leading-[19px]">
       {lines.map((line, i) => {
         const n = i + 1;
         const ri = owner.get(n);

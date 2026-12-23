@@ -130,7 +130,6 @@ export function DepsPage() {
   return (
     <div className="flex h-full flex-col">
       <PageHeader
-        kicker={t("kicker")}
         title={t("title")}
         meta={<span>{t("subtitle")}</span>}
         actions={
@@ -339,7 +338,7 @@ function Kpi({
 }) {
   return (
     <div>
-      <div className="annot !text-[9.5px]">{label}</div>
+      <div className="annot">{label}</div>
       <div
         className={cn("num text-[17px]", tone === "danger" && "text-danger", tone === "warn" && "text-warn")}
       >
@@ -370,7 +369,7 @@ function PackageList({ list, checked }: { list: Package[]; checked: boolean }) {
   if (!list.length) return <div className="px-3 py-8 text-center text-[12.5px] text-faint">{t("none")}</div>;
   return (
     <div className="overflow-hidden rounded-[var(--radius)] border border-line bg-surface">
-      <div className="annot grid grid-cols-[18px_minmax(0,1.4fr)_70px_minmax(0,1fr)_120px] gap-3 border-b border-line px-3 py-2 !text-[9.5px]">
+      <div className="annot grid grid-cols-[18px_minmax(0,1.4fr)_70px_minmax(0,1fr)_120px] gap-3 border-b border-line px-3 py-2">
         <span />
         <span>{t("col.package")}</span>
         <span className="text-right">{t("col.repos")}</span>
@@ -432,7 +431,7 @@ function PackageRow({
             {p.name}
           </span>
           <span
-            className="num shrink-0 text-[10px] text-faint uppercase"
+            className="num shrink-0 text-[11px] text-faint uppercase"
             title={t("registryOf", { registry: t(`eco.${p.ecosystem as "npm"}`) })}
           >
             {sortTools(p.tools).join(" · ")}
@@ -502,12 +501,12 @@ function UseRow({ u, p, checked }: { u: Use; p: Package; checked: boolean }) {
       <span className="num truncate" title={u.repo}>
         {u.repo}
       </span>
-      <span className="num truncate text-faint" title={u.path}>
+      <span className="font-mono truncate text-faint" title={u.path}>
         {u.path}
         <span className="text-dim"> · </span>
         <ToolTag tool={u.manager} from={u.managerFrom} />
       </span>
-      <span className="num truncate text-dim">{u.spec || "*"}</span>
+      <span className="font-mono truncate text-dim">{u.spec || "*"}</span>
       <span className="text-[11px] text-faint">
         {t(`kind.${u.kind as "normal"}`, { defaultValue: u.kind })}
       </span>
@@ -584,7 +583,7 @@ function Repos({ data, packages }: { data: RepoDeps[]; packages: Package[] }) {
             <span className="num min-w-0 flex-1 truncate text-[12.5px]">{r.repo}</span>
             <span className="flex flex-wrap gap-1">
               {sortTools([...new Set(r.manifests.map((m) => m.manager))]).map((tool) => (
-                <span key={tool} className="num text-[10px] text-faint uppercase">
+                <span key={tool} className="num text-[11px] text-faint uppercase">
                   {tool}
                 </span>
               ))}
@@ -602,7 +601,7 @@ function Repos({ data, packages }: { data: RepoDeps[]; packages: Package[] }) {
                 <div key={m.path} className="mb-2">
                   <div className="flex items-center gap-2 text-[12px]">
                     <Layers size={12} className="text-faint" />
-                    <span className="num">{m.path}</span>
+                    <span className="font-mono">{m.path}</span>
                     <span className="text-[11px]">
                       <ToolTag tool={m.manager} from={m.manager_from} />
                     </span>
@@ -629,7 +628,7 @@ function Repos({ data, packages }: { data: RepoDeps[]; packages: Package[] }) {
                         <span
                           key={i}
                           className={cn(
-                            "num inline-flex items-center gap-1 rounded-[3px] border border-line px-1.5 py-0.5 text-[11px]",
+                            "num inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-line px-1.5 py-0.5 text-[11px]",
                             d.kind === "dev" && "text-faint",
                           )}
                           title={`${d.name} ${d.spec} · ${t(`kind.${d.kind as "normal"}`, { defaultValue: d.kind })}`}

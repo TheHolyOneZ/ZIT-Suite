@@ -63,7 +63,7 @@ export function JsonView({
   return (
     <div className="relative rounded-[var(--radius)] border border-line bg-surface-2">
       <div className="flex items-center justify-between border-b border-line px-3 py-1">
-        <span className="num text-[10.5px] text-faint">
+        <span className="num text-[11px] text-faint">
           {pretty ? "JSON" : "TEXT"} ·{" "}
           {t("delivery.size", { lines, kb: (new Blob([source]).size / 1024).toFixed(1) })}
         </span>
@@ -80,7 +80,7 @@ export function JsonView({
         />
       </div>
       <pre
-        className="num overflow-auto px-3 py-2 text-[11.5px] leading-[1.55] whitespace-pre"
+        className="font-mono overflow-auto px-3 py-2 text-[11.5px] leading-[1.55] whitespace-pre"
         style={{ maxHeight }}
       >
         {parts

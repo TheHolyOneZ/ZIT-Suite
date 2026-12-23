@@ -115,7 +115,7 @@ export function Select({ className, children, value, onChange, disabled, title }
             onMouseEnter={() => setHi(i)}
             onClick={() => pick(o)}
             className={cn(
-              "flex h-8 w-full cursor-default items-center gap-2 rounded-[3px] px-2 text-left text-[13px] disabled:opacity-40",
+              "flex h-8 w-full cursor-default items-center gap-2 rounded-[var(--radius-sm)] px-2 text-left text-[13px] disabled:opacity-40",
               i === hi ? "bg-surface-2 text-text" : "text-dim",
             )}
           >

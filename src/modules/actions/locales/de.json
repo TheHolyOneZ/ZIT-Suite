@@ -1,6 +1,5 @@
 {
   "title": "Actions",
-  "kicker": "Ship",
   "subtitle": "Workflows und Läufe jedes Repositorys — starten, neu starten, Logs lesen, Workflow-Dateien direkt auf GitHub korrigieren und speichern.",
   "pickRepo": "Repository wählen…",
   "start": "Wähle ein Repository",

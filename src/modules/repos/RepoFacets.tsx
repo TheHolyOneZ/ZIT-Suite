@@ -166,7 +166,7 @@ function Row({
     <button
       onClick={onClick}
       className={cn(
-        "flex h-7 w-full items-center gap-2 rounded-[3px] px-2 text-left text-[12.5px] cursor-default",
+        "flex h-7 w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 text-left text-[12.5px] cursor-default",
         active
           ? "bg-surface-2 text-text shadow-[inset_2px_0_0_var(--accent)]"
           : "text-dim hover:bg-surface-2 hover:text-text",
@@ -300,7 +300,7 @@ function TagsSection() {
                 }
               }}
               title={custom.includes(tg) ? t("tags.removeHint") : undefined}
-              className={cn("cursor-default rounded-[3px]", on && "ring-1 ring-accent")}
+              className={cn("cursor-default rounded-[var(--radius-sm)]", on && "ring-1 ring-accent")}
             >
               <Badge tone={tagTone(tg)}>
                 {(BUILTIN_TAGS as readonly string[]).includes(tg)

@@ -115,7 +115,6 @@ export function InboxPage() {
   return (
     <div className="relative flex h-full flex-col">
       <PageHeader
-        kicker={t("kicker")}
         title={t("title")}
         meta={
           q.data ? (
@@ -381,7 +380,7 @@ function Row({
   return (
     <div
       className={cn(
-        "group grid cursor-default grid-cols-[20px_18px_minmax(0,1fr)_auto] items-center gap-3 border-b border-line px-4 py-2 hover:bg-surface-2",
+        "lazy-row group grid cursor-default grid-cols-[20px_18px_minmax(0,1fr)_auto] items-center gap-3 border-b border-line px-4 py-2 hover:bg-surface-2",
         active && "bg-surface-2",
         th.unread && "shadow-[inset_2px_0_0_var(--accent)]",
       )}

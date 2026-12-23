@@ -118,7 +118,7 @@ export function RepoAccessSheet({ params }: { params: SheetParams }) {
         </div>
 
         <aside>
-          <Panel ticks className="p-4">
+          <Panel className="p-4">
             <div className="annot mb-2 flex items-center gap-1.5">
               <GitCompareArrows size={12} /> {t("compare.title")}
             </div>
@@ -158,7 +158,7 @@ function DiffBlock({ title, rows }: { title: string; rows: { login: string; a?: 
   if (rows.length === 0) return null;
   return (
     <div>
-      <div className="annot mb-1 !text-[9.5px]">{title}</div>
+      <div className="annot mb-1">{title}</div>
       {rows.map((r) => (
         <div key={r.login} className="flex items-center gap-2 py-0.5">
           <span className="num flex-1 truncate">{r.login}</span>

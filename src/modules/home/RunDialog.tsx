@@ -89,7 +89,7 @@ export function RunDialog({
       open
       onClose={onClose}
       width={520}
-      kicker={wf.path}
+      context={wf.path}
       title={t("actionsTab.runTitle", { name: wf.name })}
       footer={
         <>

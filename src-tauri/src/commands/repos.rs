@@ -172,6 +172,18 @@ pub async fn repos_create(state: State<'_, AppState>, input: crate::github::repo
 
 #[tauri::command]
 #[specta::specta]
+pub async fn repos_get(state: State<'_, AppState>, repo: String) -> AppResult<Repo> {
+    repos::get(&state.active_client()?, &repo).await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn repos_set_private(state: State<'_, AppState>, repo: String, is_private: bool) -> AppResult<Repo> {
+    repos::set_private(&state.active_client()?, &repo, is_private).await
+}
+
+#[tauri::command]
+#[specta::specta]
 pub async fn repos_gitignore_templates(state: State<'_, AppState>) -> AppResult<Vec<String>> {
     crate::github::repos::gitignore_templates(&state.active_client()?).await
 }

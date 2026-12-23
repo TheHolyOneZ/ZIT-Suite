@@ -35,7 +35,7 @@ export function MetaDialog({
       open
       onClose={onClose}
       width={520}
-      kicker={t("bulkMeta.kicker", { count: repos.length })}
+      context={t("bulkMeta.kicker", { count: repos.length })}
       title={kind === "description" ? t("bulkMeta.descriptionTitle") : t("bulkMeta.topicsTitle")}
       footer={
         <>

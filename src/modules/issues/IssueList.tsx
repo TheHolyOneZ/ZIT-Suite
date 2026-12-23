@@ -141,7 +141,7 @@ function Row({
             <LabelChip key={l.name} label={l} />
           ))}
           {issue.labels.length > 4 && (
-            <span className="num self-center text-[10.5px] text-faint">+{issue.labels.length - 4}</span>
+            <span className="num self-center text-[11px] text-faint">+{issue.labels.length - 4}</span>
           )}
         </div>
       </div>

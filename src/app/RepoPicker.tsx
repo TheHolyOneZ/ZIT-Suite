@@ -62,7 +62,7 @@ export function RepoPicker({
                   onChange(r.full_name);
                   close();
                 }}
-                className="flex h-8 w-full items-center gap-2 rounded-[3px] px-2 text-left text-[12.5px] hover:bg-surface-2 cursor-default"
+                className="flex h-8 w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 text-left text-[12.5px] hover:bg-surface-2 cursor-default"
               >
                 <span className="num min-w-0 flex-1 truncate">{r.full_name}</span>
                 {r.private && <Lock size={11} className="text-faint" />}

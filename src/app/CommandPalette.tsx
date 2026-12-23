@@ -34,7 +34,7 @@ export function CommandPalette() {
   };
   const ctx = { navigate };
 
-  const item = "flex h-9 items-center gap-2.5 rounded-[3px] px-2.5 text-[13px] text-text data-[selected=true]:bg-surface-2 data-[selected=true]:shadow-[inset_2px_0_0_var(--accent)] cursor-default";
+  const item = "flex h-9 items-center gap-2.5 rounded-[var(--radius-sm)] px-2.5 text-[13px] text-text data-[selected=true]:bg-surface-2 data-[selected=true]:shadow-[inset_2px_0_0_var(--accent)] cursor-default";
 
   return createPortal(
     <div className="fixed inset-0 z-[80] flex items-start justify-center bg-[var(--overlay)] pt-[14vh]" onMouseDown={close}>

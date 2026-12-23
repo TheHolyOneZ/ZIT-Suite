@@ -1,6 +1,5 @@
 {
   "title": "Pull Requests",
-  "kicker": "Manage / Pull requests",
   "subtitle": "Every PR you care about — CI, reviews and mergeability at a glance.",
   "views": {
     "reviewRequested": "Review requested",
@@ -209,7 +208,6 @@
   },
   "create": {
     "button": "New pull request",
-    "kicker": "Create",
     "title": "New pull request",
     "repo": "Repository",
     "base": "Base (merge into)",

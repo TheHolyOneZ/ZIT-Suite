@@ -1,7 +1,6 @@
 {
   "title": "Files & Editor",
   "nav": "Files",
-  "kicker": "Build",
   "subtitle": "Edit any repository on GitHub — change, add, move and delete files, then save it all as one commit.",
   "pickRepo": "Choose a repository…",
   "reload": "Reload from GitHub",

@@ -81,7 +81,6 @@ export function ValueDialog() {
       open={!!req}
       onClose={close}
       width={req?.places ? 640 : 920}
-      kicker={t("title")}
       title={secret ? t("dialog.secretTitle") : t("dialog.variableTitle")}
       footer={
         <>
@@ -142,7 +141,7 @@ export function ValueDialog() {
                 onChange={(e) => setValue(e.target.value)}
                 rows={6}
                 spellCheck={false}
-                className="num w-full resize-y rounded-[var(--radius)] border border-line-strong bg-surface px-2.5 py-2 text-[12px] outline-none focus:border-accent"
+                className="font-mono w-full resize-y rounded-[var(--radius)] border border-line-strong bg-surface px-2.5 py-2 text-[12px] outline-none focus:border-accent"
                 style={masked ? ({ WebkitTextSecurity: "disc" } as React.CSSProperties) : undefined}
               />
             ) : (
@@ -206,7 +205,7 @@ export function ValueDialog() {
                   key={placeKey(p)}
                   type="button"
                   onClick={() => togglePlace(placeKey(p))}
-                  className="flex h-8 w-full cursor-default items-center gap-2 rounded-[3px] px-2 text-left hover:bg-surface-2"
+                  className="flex h-8 w-full cursor-default items-center gap-2 rounded-[var(--radius-sm)] px-2 text-left hover:bg-surface-2"
                 >
                   <Checkbox checked={picked.has(placeKey(p))} onChange={() => togglePlace(placeKey(p))} />
                   <PlaceLabel place={p} />

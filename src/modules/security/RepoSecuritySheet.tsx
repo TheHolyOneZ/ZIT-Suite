@@ -207,7 +207,7 @@ export function RepoSecuritySheet({ params }: { params: SheetParams }) {
                   <div className="min-w-0">
                     <div className="truncate text-[12.5px]">{a.title || a.key}</div>
                     <div className="flex min-w-0 flex-wrap items-center gap-x-2 text-[11px] text-faint">
-                      <KindLabel kind={a.kind} className="!text-[10.5px]" />
+                      <KindLabel kind={a.kind} className="!text-[11px]" />
                       {a.package && <span className="num">{a.package}</span>}
                       {a.location && <span className="num truncate">{a.location}</span>}
                       {!isOpen && (

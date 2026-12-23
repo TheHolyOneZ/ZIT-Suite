@@ -33,7 +33,7 @@ export function LanguageThemeControls() {
             <MenuItem
               key={l}
               active={i18n.language === l}
-              trailing={<span className="num text-[10.5px] text-faint uppercase">{l}</span>}
+              trailing={<span className="num text-[11px] text-faint uppercase">{l}</span>}
               onClick={() => {
                 setLanguage(l);
                 close();

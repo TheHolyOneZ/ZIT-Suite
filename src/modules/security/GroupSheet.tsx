@@ -136,7 +136,7 @@ export function GroupSheet({ params }: { params: SheetParams }) {
                     {a.location ?? "—"}
                   </span>
                   {(a.vulnerable_range || a.validity || a.push_protection_bypassed) && (
-                    <span className="flex flex-wrap items-center gap-1.5 text-[10.5px] text-faint">
+                    <span className="flex flex-wrap items-center gap-1.5 text-[11px] text-faint">
                       {a.vulnerable_range && <span className="num">{a.vulnerable_range}</span>}
                       {a.validity && (
                         <Badge tone={a.validity === "active" ? "danger" : undefined}>

@@ -59,7 +59,7 @@ export function ReviewThread({
       style={{ whiteSpace: "normal" }}
     >
       {outdated && (
-        <div className="annot border-b border-line bg-surface-2 px-3 py-1 !text-[9.5px]">
+        <div className="annot border-b border-line bg-surface-2 px-3 py-1">
           {t("review.outdatedAt", { line: thread.root.original_line ?? "?" })}
         </div>
       )}
@@ -89,7 +89,7 @@ export function ReviewThread({
         ) : (
           <button
             onClick={() => setReplying(true)}
-            className="h-7 w-full rounded-[3px] border border-line bg-surface-2 px-2 text-left text-[12px] text-faint hover:border-line-strong cursor-text"
+            className="h-7 w-full rounded-[var(--radius-sm)] border border-line bg-surface-2 px-2 text-left text-[12px] text-faint hover:border-line-strong cursor-text"
           >
             {t("review.replyPlaceholder")}
           </button>
@@ -150,7 +150,7 @@ function CommentRow({ repo, number, c }: { repo: string; number: number; c: Revi
               aria-label={t("review.delete")}
             >
               <Trash2 size={12} />
-              {del.armed && <span className="text-[10.5px] text-danger">?</span>}
+              {del.armed && <span className="text-[11px] text-danger">?</span>}
             </button>
           </span>
         )}

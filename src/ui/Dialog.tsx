@@ -4,7 +4,6 @@ import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/core/cn";
-import { Ticks } from "./Panel";
 
 function useEscape(open: boolean, onClose: () => void) {
   useEffect(() => {
@@ -24,7 +23,7 @@ export function Dialog({
   open,
   onClose,
   title,
-  kicker,
+  context,
   children,
   footer,
   width = 560,
@@ -32,7 +31,7 @@ export function Dialog({
   open: boolean;
   onClose: () => void;
   title: ReactNode;
-  kicker?: ReactNode;
+  context?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
   width?: number;
@@ -44,7 +43,7 @@ export function Dialog({
       {open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-6">
           <motion.div
-            className="absolute inset-0 bg-[var(--overlay)] backdrop-blur-[2px]"
+            className="absolute inset-0 bg-[var(--overlay)]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -53,18 +52,17 @@ export function Dialog({
           <motion.div
             role="dialog"
             aria-modal
-            className="relative flex max-h-full w-full flex-col rounded-[var(--radius)] border border-line-strong bg-surface shadow-[var(--shadow)]"
+            className="relative flex max-h-full w-full flex-col rounded-[var(--radius-lg)] border border-line-strong bg-surface shadow-[var(--shadow)]"
             style={{ maxWidth: width }}
             initial={{ opacity: 0, y: 8, scale: 0.985 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 6, scale: 0.99 }}
             transition={{ duration: 0.16, ease: [0.2, 0.8, 0.2, 1] }}
           >
-            <Ticks />
             <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
               <div>
-                {kicker && <div className="annot mb-1">{kicker}</div>}
-                <h2 className="text-[16px] font-semibold tracking-[-0.01em]">{title}</h2>
+                <h2 className="text-[17px] font-semibold tracking-[-0.01em]">{title}</h2>
+                {context && <div className="mt-0.5 text-[12.5px] text-faint">{context}</div>}
               </div>
               <button onClick={onClose} aria-label={t("actions.close")} className="text-faint hover:text-text cursor-default">
                 <X size={16} />

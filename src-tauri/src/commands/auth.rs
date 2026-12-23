@@ -92,7 +92,7 @@ pub async fn auth_device_poll(
     })
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn auth_switch(state: State<'_, AppState>, account_id: String) -> AppResult<Session> {
     {
@@ -105,7 +105,7 @@ pub fn auth_switch(state: State<'_, AppState>, account_id: String) -> AppResult<
     Ok(session(&state))
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn auth_sign_out(state: State<'_, AppState>, account_id: String) -> AppResult<Session> {
     store::delete_token(&account_id)?;

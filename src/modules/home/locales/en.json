@@ -1,7 +1,6 @@
 {
   "title": "Home",
   "nav": "Home",
-  "kicker": "Build / Home",
   "subtitle": "Your projects on this computer — save versions, upload to GitHub and stay up to date, without a single command.",
   "add": "Add project folder",
   "empty": {
@@ -15,8 +14,8 @@
     "missing": "Folder not found",
     "error": "Can't read this folder",
     "noCommits": "Nothing saved yet",
-    "unsaved_one": "{{count}} unsaved change",
-    "unsaved_other": "{{count}} unsaved changes",
+    "unsaved_one": "{{n}} unsaved change",
+    "unsaved_other": "{{n}} unsaved changes",
     "notUploaded_one": "{{count}} saved version not on GitHub yet",
     "notUploaded_other": "{{count}} saved versions not on GitHub yet",
     "newOnGitHub_one": "{{count}} newer version on GitHub",
@@ -69,8 +68,8 @@
     "unrelated": "Copied, not cloned",
     "allSaved": "All saved",
     "savedAgo": "last saved {{when}}",
-    "unsaved_one": "{{count}} unsaved",
-    "unsaved_other": "{{count}} unsaved"
+    "unsaved_one": "{{n}} unsaved",
+    "unsaved_other": "{{n}} unsaved"
   },
   "auto": {
     "watching": "Watching every {{interval}}",
@@ -103,7 +102,7 @@
     "saved": "Saved: {{summary}}",
     "uploaded": "Uploaded to {{repo}}",
     "uploadFailed": "Saved, but the upload failed",
-    "selected": "{{count}} of {{total}} selected",
+    "selected": "{{picked}} of {{total}} selected",
     "ctrlEnter": "Ctrl+Enter saves",
     "selectAll": "All",
     "kinds": {
@@ -114,7 +113,12 @@
       "conflicted": "conflict"
     },
     "lastSaved": "Last saved version: {{summary}} · {{when}}",
-    "secretsWarn": "Some of these look like secrets (keys, .env). Untick them or mark them as not shared before uploading."
+    "secretsWarn": "Some of these look like secrets (keys, .env). Untick them or mark them as not shared before uploading.",
+    "bulky_one": "{{folder}} holds {{files}} new file. If it was downloaded or generated, keep it off GitHub.",
+    "bulky_other": "{{folder}} holds {{files}} new files. If they were downloaded or generated, keep them off GitHub.",
+    "bulkyAction": "Don't share this folder",
+    "more": "Showing the first {{listed}} of {{total}} changed files. Saving covers the others too, unless you untick everything.",
+    "shortcut": "saves"
   },
   "files": {
     "hint": "Ticked = goes to GitHub. Unticked = stays only on this computer.",
@@ -546,7 +550,9 @@
     "none": "No line changes (only the mode or a rename)",
     "truncated": "Only the first 5,000 lines are shown",
     "show": "Show changes",
-    "hide": "Hide changes"
+    "hide": "Hide changes",
+    "more_one": "Show {{count}} more line",
+    "more_other": "Show {{count}} more lines"
   },
   "park": {
     "button": "Park changes",
@@ -578,7 +584,6 @@
     "manyDoneBody": "Their changes are unsaved again — save them as one clean version from Changes."
   },
   "conflicts": {
-    "kicker": "Get latest",
     "title": "Both sides changed the same files",
     "intro": "These files were changed here and on GitHub in ways that can't be combined automatically. Pick whose version to keep for each one — everything else is combined as usual.",
     "mine": "Mine",
@@ -593,5 +598,33 @@
     "done_one": "Combined — {{count}} file picked",
     "done_other": "Combined — {{count}} files picked",
     "resolve": "Pick per file…"
+  },
+  "track": {
+    "folder": "Your folder",
+    "saved": "Saved versions",
+    "github": "GitHub",
+    "none": "None yet"
+  },
+  "search": {
+    "placeholder": "Search your projects",
+    "found": "{{count}} of {{total}}",
+    "none": "No project matches “{{query}}”",
+    "noneBody": "Search looks at the project name, its folder and its GitHub repository.",
+    "clear": "Clear search",
+    "shortcut": "Search projects"
+  },
+  "visibility": {
+    "public": "Public",
+    "private": "Private",
+    "makePublic": "Make public",
+    "makePrivate": "Make private",
+    "surePublic": "Everyone can see it, old versions too. Sure?",
+    "surePrivate": "Hide it from everyone else. Sure?",
+    "sureStars_one": "You lose its {{count}} star. Sure?",
+    "sureStars_other": "You lose its {{count}} stars. Sure?",
+    "nowPublic": "{{repo}} is public now",
+    "nowPrivate": "{{repo}} is private now",
+    "fork": "GitHub doesn't let you change this on a fork",
+    "archived": "This repository is archived. Unarchive it first."
   }
 }

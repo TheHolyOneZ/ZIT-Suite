@@ -1,6 +1,5 @@
 {
   "title": "Releases",
-  "kicker": "Ship",
   "subtitle": "What's released where, what's waiting since the last release — and shipping it, one repository or many at once.",
   "pickRepo": "Pick a repository…",
   "start": "Pick a repository",

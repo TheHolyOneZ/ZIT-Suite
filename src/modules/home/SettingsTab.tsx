@@ -124,7 +124,7 @@ export function SettingsTab({ ws }: { ws: Workspace }) {
             onChange={(e) => set({ interval_secs: INTERVALS[Number(e.target.value)] })}
             className="w-full accent-[var(--accent)]"
           />
-          <div className="num flex justify-between text-[10px] text-faint">
+          <div className="num flex justify-between text-[11px] text-faint">
             {INTERVALS.map((s) => (
               <span key={s}>{intervalLabel(s, t)}</span>
             ))}

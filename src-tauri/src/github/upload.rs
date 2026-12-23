@@ -80,21 +80,31 @@ async fn base_of(c: &GitHubClient, repo: &str, branch: &str) -> AppResult<Option
     }
 }
 
+async fn off_thread<T: Send + 'static>(f: impl FnOnce() -> AppResult<T> + Send + 'static) -> AppResult<T> {
+    tauri::async_runtime::spawn_blocking(f).await.map_err(|e| AppError::new("internal.unknown").detail(e.to_string()))?
+}
+
 pub async fn plan(c: &GitHubClient, repo: &str, branch: &str, folder: &str, into: &str) -> AppResult<UploadPlan> {
-    let scan = crate::commands::files::files_scan_folder(folder.to_string())?;
+    let folder = folder.to_string();
+    let scan = off_thread(move || crate::commands::files::files_scan_folder(folder)).await?;
     let base = base_of(c, repo, branch).await?;
-    let remote: HashMap<&str, &str> =
-        base.as_ref().map(|t| t.items.iter().filter(|i| i.kind == "blob").map(|i| (i.path.as_str(), i.sha.as_str())).collect()).unwrap_or_default();
-    let mut files = Vec::with_capacity(scan.files.len());
-    for f in &scan.files {
-        let path = target_path(into, &f.rel)?;
-        let state = match remote.get(path.as_str()) {
-            None => FileState::New,
-            Some(sha) if local_sha(Path::new(&f.abs)).as_deref() == Some(*sha) => FileState::Same,
-            Some(_) => FileState::Changed,
-        };
-        files.push(PlanFile { rel: f.rel.clone(), size: f.size, state });
-    }
+    let mut remote: HashMap<String, String> =
+        base.as_ref().map(|t| t.items.iter().filter(|i| i.kind == "blob").map(|i| (i.path.clone(), i.sha.clone())).collect()).unwrap_or_default();
+    let targets = scan.files.iter().map(|f| Ok((target_path(into, &f.rel)?, f.clone()))).collect::<AppResult<Vec<_>>>()?;
+    let files = off_thread(move || {
+        Ok(targets
+            .into_iter()
+            .map(|(path, f)| {
+                let state = match remote.remove(&path) {
+                    None => FileState::New,
+                    Some(sha) if local_sha(Path::new(&f.abs)).as_deref() == Some(sha.as_str()) => FileState::Same,
+                    Some(_) => FileState::Changed,
+                };
+                PlanFile { rel: f.rel, size: f.size, state }
+            })
+            .collect::<Vec<_>>())
+    })
+    .await?;
     Ok(UploadPlan {
         name: scan.name,
         base_commit: base.map(|t| t.commit),
@@ -166,7 +176,8 @@ pub async fn run(
         let into = into.to_string();
         async move {
             let path = target_path(&into, &rel)?;
-            let content = read_b64(&abs)?;
+            let from = abs.clone();
+            let content = off_thread(move || read_b64(&from)).await?;
             let v = c.send_json(Method::POST, &format!("/repos/{repo}/git/blobs"), Some(&json!({ "content": content, "encoding": "base64" }))).await?.unwrap_or_default();
             let sha = v.get("sha").and_then(Value::as_str).unwrap_or_default().to_string();
             let mode = if is_executable(&abs) { "100755" } else { "100644" };

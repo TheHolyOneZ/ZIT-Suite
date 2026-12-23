@@ -18,7 +18,7 @@ export function WindowControls() {
   }, []);
   const btn = "flex h-[var(--title-h)] w-11 cursor-default items-center justify-center text-dim transition-colors";
   return (
-    <div className="-mr-2 ml-1 flex items-stretch border-l border-line">
+    <div className="-mr-2 ml-1 flex items-stretch">
       <button type="button" className={cn(btn, "hover:bg-surface-2 hover:text-text")} title={t("window.minimize")} onClick={() => void win().minimize()}>
         <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden>
           <path d="M1 5.5h8" stroke="currentColor" strokeWidth="1.2" />
@@ -87,8 +87,8 @@ export function ResizeEdges() {
 
 export function BareTitleBar() {
   return (
-    <header data-tauri-drag-region className="flex h-[var(--title-h)] shrink-0 items-center border-b border-line bg-surface pr-2 pl-3">
-      <span data-tauri-drag-region className="num flex-1 text-[11px] font-semibold tracking-[0.08em] text-faint uppercase">
+    <header data-tauri-drag-region className="flex h-[var(--title-h)] shrink-0 items-center border-b border-line bg-bg pr-2 pl-4">
+      <span data-tauri-drag-region className="flex-1 text-[13px] font-semibold text-dim">
         ZIT-Suite
       </span>
       <WindowControls />

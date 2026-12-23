@@ -40,7 +40,7 @@ pub async fn files_commit(state: State<'_, AppState>, repo: String, branch: Stri
     files::commit(&c, &repo, &branch, &base_commit, new_branch, &message, &changes, &items).await
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn files_read_local(path: String) -> AppResult<String> {
     if std::fs::metadata(&path)?.len() > 25 * 1024 * 1024 {
@@ -75,7 +75,7 @@ const FILE_LIMIT: u64 = 25 * 1024 * 1024;
 
 const ALWAYS_SKIP: &[&str] = &[".git", "node_modules", "target", ".DS_Store", "Thumbs.db", "__pycache__", ".venv", ".idea"];
 
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn files_scan_folder(path: String) -> AppResult<FolderScan> {
     let root = std::path::Path::new(&path);
@@ -86,7 +86,10 @@ pub fn files_scan_folder(path: String) -> AppResult<FolderScan> {
     let mut out = FolderScan { name, files: vec![], skipped: vec![], skipped_count: 0, too_large: vec![], truncated: false };
     let rel_of = |p: &std::path::Path| p.strip_prefix(root).unwrap_or(p).components().map(|c| c.as_os_str().to_string_lossy().into_owned()).collect::<Vec<_>>().join("/");
 
-    let kept: std::collections::HashSet<std::path::PathBuf> = ignore::WalkBuilder::new(root)
+    let mut kept = std::collections::HashSet::new();
+    let mut dirs = vec![];
+    let mut found = vec![];
+    for e in ignore::WalkBuilder::new(root)
         .hidden(false)
         .git_ignore(true)
         .git_exclude(false)
@@ -95,21 +98,29 @@ pub fn files_scan_folder(path: String) -> AppResult<FolderScan> {
         .filter_entry(|e| !ALWAYS_SKIP.contains(&e.file_name().to_string_lossy().as_ref()))
         .build()
         .flatten()
-        .filter(|e| e.file_type().is_some_and(|t| t.is_file()))
-        .map(|e| e.into_path())
-        .collect();
-    for e in ignore::WalkBuilder::new(root).hidden(false).ignore(false).git_ignore(false).parents(false).filter_entry(|e| e.file_name() != ".git").build().flatten() {
-        if !e.file_type().is_some_and(|t| t.is_file()) {
-            continue;
+    {
+        kept.insert(e.path().to_path_buf());
+        match e.file_type() {
+            Some(t) if t.is_dir() => dirs.push(e.into_path()),
+            Some(t) if t.is_file() => found.push(e),
+            _ => {}
         }
-        let rel = rel_of(e.path());
-        if !kept.contains(e.path()) {
+    }
+    for dir in &dirs {
+        let Ok(entries) = std::fs::read_dir(dir) else { continue };
+        for e in entries.flatten() {
+            if e.file_name() == ".git" || kept.contains(&e.path()) {
+                continue;
+            }
             out.skipped_count += 1;
             if out.skipped.len() < 30 {
-                out.skipped.push(rel);
+                let is_dir = e.file_type().is_ok_and(|t| t.is_dir());
+                out.skipped.push(format!("{}{}", rel_of(&e.path()), if is_dir { "/" } else { "" }));
             }
-            continue;
         }
+    }
+    for e in found {
+        let rel = rel_of(e.path());
         let size = e.metadata().map(|m| m.len()).unwrap_or(0);
         if size > FILE_LIMIT {
             out.too_large.push(rel);
@@ -121,6 +132,7 @@ pub fn files_scan_folder(path: String) -> AppResult<FolderScan> {
         }
         out.files.push(LocalFile { rel, abs: e.path().to_string_lossy().into_owned(), size: size as f64 });
     }
+    out.skipped.sort();
     out.files.sort_by(|a, b| a.rel.cmp(&b.rel));
     Ok(out)
 }
@@ -141,7 +153,8 @@ mod tests {
         let s = files_scan_folder(dir.to_string_lossy().into_owned()).unwrap();
         let rels: Vec<&str> = s.files.iter().map(|f| f.rel.as_str()).collect();
         assert_eq!(rels, [".github/workflows/ci.yml", ".gitignore", "a.txt", "src/main.rs"]);
-        assert_eq!(s.skipped_count, 3, "{:?}", s.skipped);
+        assert_eq!(s.skipped, ["build/", "debug.log", "node_modules/"], "a skipped folder counts once and is never walked");
+        assert_eq!(s.skipped_count, 3);
         let _ = std::fs::remove_dir_all(&dir);
     }
 }
@@ -191,7 +204,13 @@ pub async fn upload_run(
     message: String,
 ) -> AppResult<CommitResult> {
     use tauri_specta::Event;
+    let last = std::sync::Mutex::new(None::<std::time::Instant>);
     let emit = |done, total| {
+        let mut last = last.lock().unwrap();
+        if done < total && last.is_some_and(|t| t.elapsed() < std::time::Duration::from_millis(100)) {
+            return;
+        }
+        *last = Some(std::time::Instant::now());
         let _ = UploadProgress { done, total }.emit(&app);
     };
     crate::github::upload::run(&state.active_client()?, &repo, &branch, base_commit.as_deref(), &folder, &into, &files, &message, &emit).await

@@ -60,7 +60,7 @@ function FilterList<T>({
             key={i}
             type="button"
             onClick={() => onToggle(item)}
-            className="flex min-h-8 w-full items-center gap-2 rounded-[3px] px-2 py-1 text-left text-[12.5px] hover:bg-surface-2 cursor-default"
+            className="flex min-h-8 w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1 text-left text-[12.5px] hover:bg-surface-2 cursor-default"
           >
             <span className="flex size-3.5 shrink-0 items-center justify-center">
               {isOn(item) && <Check size={13} className="text-accent" />}
@@ -198,7 +198,7 @@ export function MilestonePicker({
               <span className="flex items-center justify-between gap-2">
                 <span className="truncate">{m.title}</span>
                 {m.due_on && (
-                  <span className="num shrink-0 text-[10.5px] text-faint">
+                  <span className="num shrink-0 text-[11px] text-faint">
                     {formatDate(m.due_on, DUE_FMT)}
                   </span>
                 )}

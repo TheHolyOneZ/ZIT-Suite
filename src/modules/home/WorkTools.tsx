@@ -23,12 +23,16 @@ import { GitTerm } from "./parts";
 
 const parkedKey = (id: string) => ["home", "parked", id] as const;
 
+const DIFF_STEP = 300;
+
 export function WorkDiffView({ ws, path, stamp }: { ws: Workspace; path: string; stamp: string }) {
   const { t } = useTranslation("home");
+  const [shown, setShown] = useState(DIFF_STEP);
   const q = useQuery({
     queryKey: ["home", "diff", ws.id, path, stamp],
     queryFn: () => unwrap(commands.wsDiff(ws.id, path)),
     staleTime: 2000,
+    placeholderData: (prev) => prev,
   });
   if (q.isLoading) return <Plotter />;
   if (q.error) return <div className="px-4 py-2 text-[12px] text-danger">{errorMessage(q.error)}</div>;
@@ -37,12 +41,12 @@ export function WorkDiffView({ ws, path, stamp }: { ws: Workspace; path: string;
   if (!d.lines.length) return <div className="px-4 py-2 text-[12px] text-faint">{t("diff.none")}</div>;
   return (
     <div className="max-h-[420px] overflow-auto border-b border-line bg-surface-2/40 py-1">
-      <table className="num w-full border-collapse text-[11.5px] leading-[1.55]">
+      <table className="font-mono w-full border-collapse text-[11.5px] leading-[1.55]">
         <tbody>
-          {d.lines.map((l, i) =>
+          {d.lines.slice(0, shown).map((l, i) =>
             l.kind === "hunk" ? (
               <tr key={i} className="text-info">
-                <td colSpan={3} className="px-3 pt-1.5 pb-0.5 text-[10.5px] opacity-80">
+                <td colSpan={3} className="px-3 pt-1.5 pb-0.5 text-[11px] opacity-80">
                   {l.text}
                 </td>
               </tr>
@@ -72,7 +76,19 @@ export function WorkDiffView({ ws, path, stamp }: { ws: Workspace; path: string;
           )}
         </tbody>
       </table>
-      {d.truncated && <div className="px-3 py-1 text-[11px] text-warn">{t("diff.truncated")}</div>}
+      {d.lines.length > shown && (
+        <Button
+          size="sm"
+          variant="ghost"
+          className="mx-3 my-1.5"
+          onClick={() => setShown(shown + DIFF_STEP * 4)}
+        >
+          {t("diff.more", { count: d.lines.length - shown })}
+        </Button>
+      )}
+      {d.truncated && d.lines.length <= shown && (
+        <div className="px-3 py-1 text-[11px] text-warn">{t("diff.truncated")}</div>
+      )}
     </div>
   );
 }
@@ -308,7 +324,6 @@ export function ConflictDialog({
     <Dialog
       open
       onClose={onClose}
-      kicker={t("conflicts.kicker")}
       title={t("conflicts.title")}
       width={640}
       footer={
@@ -342,7 +357,7 @@ export function ConflictDialog({
                 key={f.path}
                 className="flex items-center gap-3 border-b border-line px-3 py-1.5 last:border-b-0"
               >
-                <span className="num min-w-0 flex-1 truncate text-[12.5px]" title={f.path}>
+                <span className="font-mono min-w-0 flex-1 truncate text-[12.5px]" title={f.path}>
                   {f.path}
                 </span>
                 <Segmented<Pick>

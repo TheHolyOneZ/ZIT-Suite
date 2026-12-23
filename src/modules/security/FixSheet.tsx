@@ -89,7 +89,7 @@ export function FixSheet({ params }: { params: SheetParams }) {
                   <span className="num block truncate text-[11.5px] text-dim">
                     {r.manifests.join(", ") || "—"}
                   </span>
-                  <span className={updates ? "text-[10.5px] text-ok" : "text-[10.5px] text-faint"}>
+                  <span className={updates ? "text-[11px] text-ok" : "text-[11px] text-faint"}>
                     {updates ? t("fix.botOn") : t("fix.botOff")}
                   </span>
                 </span>

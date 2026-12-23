@@ -35,7 +35,7 @@ export function ViewsMenu({
       <button
         type="button"
         onClick={() => (onPick(v.id), close())}
-        className={cn("flex h-8 min-w-0 flex-1 items-center gap-2 rounded-[3px] px-2 text-left text-[12.5px] cursor-default hover:bg-surface-2", v.id === activeId && "text-accent")}
+        className={cn("flex h-8 min-w-0 flex-1 items-center gap-2 rounded-[var(--radius-sm)] px-2 text-left text-[12.5px] cursor-default hover:bg-surface-2", v.id === activeId && "text-accent")}
       >
         <span className="flex w-4 justify-center text-faint">{v.icon ?? <Bookmark size={12} />}</span>
         <span className="truncate">{v.label}</span>

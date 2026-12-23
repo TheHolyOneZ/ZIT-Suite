@@ -13,3 +13,4 @@ export * from "./ViewsMenu";
 export * from "./QueryInput";
 export * from "./RelTime";
 export * from "./TabBar";
+export * from "./VirtualRows";

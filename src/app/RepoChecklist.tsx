@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Search } from "lucide-react";
+import { cn } from "@/core/cn";
 import { Checkbox, Input } from "@/ui";
 
 export function RepoChecklist({
@@ -65,17 +66,16 @@ export function RepoChecklist({
         {list.map((r) => {
           const off = disabled?.(r) ?? false;
           return (
-            <button
+            <div
               key={r}
-              type="button"
-              disabled={off}
-              onClick={() => setMany([r], !value.has(r))}
-              className="flex h-8 w-full items-center gap-2 rounded-[3px] px-2 text-left hover:bg-surface-2 disabled:opacity-50 cursor-default"
+              onClick={() => !off && setMany([r], !value.has(r))}
+              className={cn("flex h-8 w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 hover:bg-surface-2 cursor-default", off && "pointer-events-none opacity-50")}
+              style={{ contentVisibility: "auto", containIntrinsicSize: "auto 32px" }}
             >
               <Checkbox checked={value.has(r)} onChange={() => !off && setMany([r], !value.has(r))} />
               <span className="num min-w-0 flex-1 truncate text-[12px]">{r}</span>
               {note?.(r)}
-            </button>
+            </div>
           );
         })}
       </div>

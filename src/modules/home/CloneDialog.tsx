@@ -60,7 +60,6 @@ export function CloneDialog({ repos: initial, onClose }: { repos: string[]; onCl
       open
       onClose={running ? () => undefined : onClose}
       width={600}
-      kicker={t("title")}
       title={t("clone.title", { count: Math.max(1, repos.length) })}
       footer={
         <>
@@ -115,9 +114,9 @@ export function CloneDialog({ repos: initial, onClose }: { repos: string[]; onCl
               >
                 <Mark glyph={glyph(status[r]?.s)} tone={tone(status[r]?.s)} size={11} />
                 <span className="min-w-0 flex-1">
-                  <span className="num block truncate">{r}</span>
+                  <span className="font-mono block truncate">{r}</span>
                   {parent && (
-                    <span className="num block truncate text-[11px] text-faint">{`${parent.replace(/[\\/]+$/, "")}${parent.includes("\\") ? "\\" : "/"}${r.split("/")[1]}`}</span>
+                    <span className="font-mono block truncate text-[11px] text-faint">{`${parent.replace(/[\\/]+$/, "")}${parent.includes("\\") ? "\\" : "/"}${r.split("/")[1]}`}</span>
                   )}
                 </span>
                 {status[r]?.error && (

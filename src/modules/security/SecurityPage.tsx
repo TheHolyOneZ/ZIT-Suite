@@ -117,7 +117,6 @@ export function SecurityPage() {
   return (
     <div className="relative flex h-full flex-col">
       <PageHeader
-        kicker={t("kicker")}
         title={t("title")}
         meta={
           scan.data ? (
@@ -247,7 +246,7 @@ export function SecurityPage() {
             {(["critical", "high", "medium", "low"] as Severity[]).map((s) => (
               <button
                 key={s}
-                className="flex h-8 w-full cursor-default items-center gap-2 rounded-[3px] px-2 text-left text-[12.5px] hover:bg-surface-2"
+                className="flex h-8 w-full cursor-default items-center gap-2 rounded-[var(--radius-sm)] px-2 text-left text-[12.5px] hover:bg-surface-2"
                 onClick={() => (ui.set({ minSeverity: s }), close())}
               >
                 <SeverityMark s={s} />

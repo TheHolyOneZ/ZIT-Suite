@@ -14,8 +14,8 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variants: Record<Variant, string> = {
-  primary: "bg-accent text-accent-fg border-accent hover:brightness-110 shadow-[0_0_0_3px_color-mix(in_srgb,var(--accent)_14%,transparent)]",
-  secondary: "bg-surface-2 text-text border-line-strong hover:border-[color-mix(in_srgb,var(--accent)_55%,var(--line-strong))] hover:bg-surface-3",
+  primary: "bg-accent text-accent-fg border-accent hover:bg-[color-mix(in_srgb,var(--accent)_88%,var(--text))] active:bg-[color-mix(in_srgb,var(--accent)_90%,black)]",
+  secondary: "bg-surface-2 text-text border-line-strong hover:bg-surface-3 active:bg-surface-2",
   ghost: "bg-transparent text-dim border-transparent hover:text-text hover:bg-surface-2",
   danger: "bg-transparent text-danger border-[color-mix(in_srgb,var(--danger)_45%,transparent)] hover:bg-[color-mix(in_srgb,var(--danger)_12%,transparent)]",
 };
@@ -34,7 +34,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       ref={ref}
       disabled={disabled || loading}
       className={cn(
-        "inline-flex items-center justify-center rounded-[var(--radius)] border font-medium whitespace-nowrap transition-[background,border,color,filter] duration-150 disabled:opacity-45 disabled:pointer-events-none cursor-default",
+        "inline-flex items-center justify-center rounded-[var(--radius)] border font-medium whitespace-nowrap transition-colors duration-150 disabled:opacity-45 disabled:pointer-events-none cursor-default",
         variants[variant],
         sizes[size],
         className,
@@ -66,7 +66,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
       title={label}
       className={cn(
         "inline-flex size-7 items-center justify-center rounded-[var(--radius)] border border-transparent text-dim transition-colors hover:bg-surface-2 hover:text-text disabled:opacity-40 cursor-default",
-        active && "text-accent bg-surface-2 border-line",
+        active && "bg-surface-3 text-text",
         className,
       )}
       {...rest}

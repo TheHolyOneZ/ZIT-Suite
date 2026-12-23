@@ -116,7 +116,7 @@ export function ChangesPane({
               </span>
               <button className="min-w-0 flex-1 cursor-default text-left" onClick={() => setSel(p)}>
                 <span className="num block truncate text-[12px]">{p.split("/").pop()}</span>
-                <span className="num block truncate text-[10.5px] text-faint">
+                <span className="num block truncate text-[11px] text-faint">
                   {s.kind === "rename" ? `${s.from} → ${p}` : p}
                 </span>
               </button>
@@ -224,7 +224,7 @@ function Diff({ repo, path, s, items }: { repo: string; path: string; s: Staged;
   const rows = diffRows(diffLines(before, after));
   const same = rows.every((r) => r.kind !== "add" && r.kind !== "del");
   return (
-    <div className="num text-[12px] leading-[18px]">
+    <div className="font-mono text-[12px] leading-[18px]">
       <div className="sticky top-0 z-10 border-b border-line bg-surface px-3 py-1.5 text-[11.5px] text-dim">
         {s.kind === "rename" ? `${s.from} → ${path}` : path}
         {same && (

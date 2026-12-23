@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FolderUp } from "lucide-react";
 import { commands, unwrap, type FolderScan, type TreeItem } from "@/core/ipc";
@@ -32,17 +32,18 @@ export function FolderUploadDialog({
   const base = [folder, intoSub ? sub.trim().replace(/^\/+|\/+$/g, "") : ""].filter(Boolean).join("/");
   const target = (rel: string) => (base ? `${base}/${rel}` : rel);
   const total = scan.files.reduce((n, f) => n + f.size, 0);
-  const replaces = scan.files.filter((f) => items.some((i) => i.path === target(f.rel))).length;
+  const existing = useMemo(() => new Set(items.map((i) => i.path)), [items]);
+  const replaces = scan.files.filter((f) => existing.has(target(f.rel))).length;
 
   const stage = async () => {
-    let next = { ...staged };
+    const next = { ...staged };
     let failed = 0;
     for (let i = 0; i < scan.files.length; i++) {
       const f = scan.files[i];
-      setProgress(i / scan.files.length);
+      if (i % 10 === 0) setProgress(i / scan.files.length);
       try {
         const base64 = await unwrap(commands.filesReadLocal(f.abs));
-        next = { ...next, [target(f.rel)]: { kind: "upload", base64, size: f.size } };
+        next[target(f.rel)] = { kind: "upload", base64, size: f.size };
       } catch (e) {
         failed++;
         if (failed === 1)
@@ -63,7 +64,6 @@ export function FolderUploadDialog({
       open
       onClose={progress === null ? onClose : () => undefined}
       width={600}
-      kicker={t("title")}
       title={t("folder.title", { name: scan.name })}
       footer={
         <>
@@ -121,7 +121,7 @@ export function FolderUploadDialog({
             <summary className="cursor-default">
               {t("folder.skippedList", { count: scan.skipped_count })}
             </summary>
-            <div className="num mt-1 max-h-[120px] overflow-y-auto">
+            <div className="font-mono mt-1 max-h-[120px] overflow-y-auto">
               {scan.skipped.map((s) => (
                 <div key={s}>{s}</div>
               ))}
@@ -138,7 +138,7 @@ export function FolderUploadDialog({
 function Stat({ label, value, warn }: { label: string; value: string; warn?: boolean }) {
   return (
     <div className="rounded-[var(--radius)] border border-line px-3 py-2">
-      <div className="annot !text-[9.5px]">{label}</div>
+      <div className="annot">{label}</div>
       <div className={warn ? "num text-[16px] text-warn" : "num text-[16px]"}>{value}</div>
     </div>
   );

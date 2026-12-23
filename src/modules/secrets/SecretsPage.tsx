@@ -87,7 +87,6 @@ export function SecretsPage() {
   return (
     <div className="relative flex h-full flex-col">
       <PageHeader
-        kicker={t("kicker")}
         title={t("title")}
         meta={
           scan.data ? (

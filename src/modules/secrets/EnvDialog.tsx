@@ -79,7 +79,6 @@ export function EnvDialog() {
       open={!!req}
       onClose={close}
       width={req?.fixed ? 600 : 920}
-      kicker={t("title")}
       title={t("envDialog.title")}
       footer={
         <>
@@ -189,7 +188,7 @@ export function EnvDialog() {
                   rows={3}
                   spellCheck={false}
                   placeholder={"main\nrelease/*"}
-                  className="num w-full resize-y rounded-[var(--radius)] border border-line-strong bg-surface px-2.5 py-2 text-[12px] outline-none focus:border-accent"
+                  className="font-mono w-full resize-y rounded-[var(--radius)] border border-line-strong bg-surface px-2.5 py-2 text-[12px] outline-none focus:border-accent"
                 />
               </div>
             )}

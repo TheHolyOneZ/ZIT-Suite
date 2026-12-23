@@ -192,7 +192,7 @@ function Kpi({
 }) {
   return (
     <div>
-      <div className="annot !text-[9.5px]">{label}</div>
+      <div className="annot">{label}</div>
       <div className={cn("num text-[17px]", accent && "text-accent")}>
         {value}
         {sub && <span className="ml-1.5 text-[11px] text-faint">{sub}</span>}

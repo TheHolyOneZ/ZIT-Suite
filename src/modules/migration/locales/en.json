@@ -1,6 +1,5 @@
 {
   "title": "Migration",
-  "kicker": "Ship",
   "subtitle": "Rename many repositories by rules, or move them to another owner — planned here, checked and run through the queue.",
   "modes": {
     "rename": "Rename",

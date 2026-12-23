@@ -37,3 +37,5 @@ dist-ssr
 /.github/workflows/ci.yml
 /.github/workflows/workflow.yml
 /Note.txt
+/release.txt
+/.local/

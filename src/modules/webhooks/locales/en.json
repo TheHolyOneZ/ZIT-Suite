@@ -1,6 +1,5 @@
 {
   "title": "Webhooks",
-  "kicker": "Manage / Webhooks",
   "subtitle": "Every endpoint your repositories call — status, deliveries and payloads.",
   "meta": {
     "repos_one": "{{count}} repo scanned",

@@ -120,7 +120,6 @@ export function AddWorkspaceDialog() {
       open={req !== null}
       onClose={close}
       width={760}
-      kicker={t("title")}
       title={t("addDialog.title")}
       footer={
         <>
@@ -170,7 +169,6 @@ export function AddWorkspaceDialog() {
         )
       ) : (
         <div className="space-y-5">
-
           <div className="flex items-start gap-3 rounded-[var(--radius)] border border-line bg-surface-2 p-3">
             <Mark glyph={info.is_repo ? "tick" : "open"} tone={info.is_repo ? "ok" : "accent"} size={16} />
             <div className="min-w-0 flex-1">
@@ -182,7 +180,7 @@ export function AddWorkspaceDialog() {
                   ? t("addDialog.isRepoBody", { branch: info.branch ?? "main" })
                   : t("addDialog.plainBody")}
               </div>
-              <div className="num mt-1 truncate text-[11px] text-faint" title={info.path}>
+              <div className="font-mono mt-1 truncate text-[11px] text-faint" title={info.path}>
                 {shortPath(info.path)} · {t("addDialog.files", { count: info.entries })}
               </div>
             </div>
@@ -272,7 +270,7 @@ export function AddWorkspaceDialog() {
                     }
                     label={
                       <span className="flex min-w-0 items-center gap-1.5">
-                        <span className="num text-[12px]">{s.pattern}</span>
+                        <span className="font-mono text-[12px]">{s.pattern}</span>
                         <Badge tone={s.reason === "secrets" ? "danger" : undefined}>
                           {t(`suggest.${s.reason as "deps"}`)}
                         </Badge>

@@ -104,18 +104,18 @@ export function ReposList({ rows }: { rows: RepoRow[] }) {
     <div className="min-h-0 flex-1 overflow-y-auto">
       {!compact && (
         <div className="sticky top-0 z-10 grid grid-cols-[40px_minmax(0,1.2fr)_repeat(6,28px)_minmax(0,1fr)] items-center gap-3 border-b border-line bg-surface px-4 py-1.5">
-          <span className="annot !text-[9.5px]">{t("columns.grade")}</span>
-          <span className="annot !text-[9.5px]">{t("columns.repo")}</span>
+          <span className="annot">{t("columns.grade")}</span>
+          <span className="annot">{t("columns.repo")}</span>
           {FEATURE_ORDER.map((f) => (
             <span
               key={f}
-              className="annot cursor-help text-center !text-[9.5px]"
+              className="annot cursor-help text-center"
               title={t(`feature.${f}.name`)}
             >
               {t(`feature.${f}.short`)}
             </span>
           ))}
-          <span className="annot text-right !text-[9.5px]">{t("columns.open")}</span>
+          <span className="annot text-right">{t("columns.open")}</span>
         </div>
       )}
       {rows.map((r) => (

@@ -97,7 +97,6 @@ export function AuditPage() {
   return (
     <div className="relative flex h-full flex-col">
       <PageHeader
-        kicker={t("kicker")}
         title={t("title")}
         meta={<span>{t("subtitle")}</span>}
         actions={<CacheButton />}
@@ -141,7 +140,7 @@ export function AuditPage() {
                 title={isLocal(r) ? localPath(r) : r}
                 onClick={() => s.set({ repo: r, started: true, source: isLocal(r) ? "local" : "github" })}
                 className={cn(
-                  "num flex h-6 cursor-default items-center gap-1 rounded-[3px] border px-1.5 text-[11px]",
+                  "num flex h-6 cursor-default items-center gap-1 rounded-[var(--radius-sm)] border px-1.5 text-[11px]",
                   r === s.repo ? "border-accent text-accent" : "border-line text-dim hover:text-accent",
                 )}
               >
@@ -200,7 +199,7 @@ function Working({ progress }: { progress: { stage: string; done: number; total:
 function Stat({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: string }) {
   return (
     <div className="min-w-[120px] border-r border-b border-line px-3 py-2.5">
-      <div className="annot !text-[9.5px]">{label}</div>
+      <div className="annot">{label}</div>
       <div className={cn("num text-[20px] leading-tight", tone)}>{value}</div>
       {sub && <div className="num text-[11px] text-faint">{sub}</div>}
     </div>
@@ -315,7 +314,7 @@ function Report({ r }: { r: AuditReport }) {
 
       <Panel className="p-3">
         <div className="annot mb-2">{t("languages")}</div>
-        <div className="flex h-3 overflow-hidden rounded-[3px]">
+        <div className="flex h-3 overflow-hidden rounded-[var(--radius-sm)]">
           {langs.map((l) => (
             <span
               key={l.name}
@@ -352,10 +351,10 @@ function Report({ r }: { r: AuditReport }) {
           />
         </div>
         <div className="grid grid-cols-[minmax(0,1fr)_90px_90px_120px] gap-3 border-b border-line px-3 py-1">
-          <span className="annot !text-[9.5px]">{t("col.name")}</span>
-          <span className="annot text-right !text-[9.5px]">{t("col.size")}</span>
-          <span className="annot text-right !text-[9.5px]">{t("col.lines")}</span>
-          <span className="annot !text-[9.5px]">{t("col.share")}</span>
+          <span className="annot">{t("col.name")}</span>
+          <span className="annot text-right">{t("col.size")}</span>
+          <span className="annot text-right">{t("col.lines")}</span>
+          <span className="annot">{t("col.share")}</span>
         </div>
         <div className="max-h-[560px] overflow-y-auto">
           {tree.children.map((n) => (
@@ -424,7 +423,7 @@ function TreeRow({
             <span className="size-2.5 shrink-0 rounded-[2px]" style={{ background: colorOf(n.language) }} />
           )}
           <span className={cn("num truncate text-[12px]", n.binary && "text-faint")}>{n.name}</span>
-          {n.dir && <span className="num shrink-0 text-[10.5px] text-faint">{n.files}</span>}
+          {n.dir && <span className="num shrink-0 text-[11px] text-faint">{n.files}</span>}
         </button>
         <span className="num text-right text-[11.5px] text-dim">{formatBytes(n.size)}</span>
         <span className="num text-right text-[11.5px]">{n.binary ? "—" : formatNumber(n.lines)}</span>
@@ -435,7 +434,7 @@ function TreeRow({
               style={{ width: `${Math.max(share * 100, share > 0 ? 1 : 0)}%` }}
             />
           </span>
-          <span className="num w-9 text-right text-[10.5px] text-faint">
+          <span className="num w-9 text-right text-[11px] text-faint">
             {(share * 100).toFixed(share < 0.1 ? 1 : 0)}%
           </span>
         </span>
@@ -475,7 +474,7 @@ function Activity({ r }: { r: AuditReport }) {
           </div>
         ))}
       </div>
-      <div className="num mt-1 flex justify-between text-[10.5px] text-faint">
+      <div className="num mt-1 flex justify-between text-[11px] text-faint">
         <span>{months[0]?.month}</span>
         <span>{months[months.length - 1]?.month}</span>
       </div>
@@ -519,7 +518,7 @@ function HotFiles({ r }: { r: AuditReport }) {
           className="grid grid-cols-[minmax(0,1fr)_170px_90px_90px] items-center gap-3 border-b border-line px-3 py-1 text-[12px] last:border-b-0"
         >
           <span
-            className={cn("num truncate", !alive.has(f.path) && "text-faint line-through")}
+            className={cn("font-mono truncate", !alive.has(f.path) && "text-faint line-through")}
             title={alive.has(f.path) ? f.path : t("hot.gone")}
           >
             {f.path}
@@ -573,7 +572,7 @@ function Compare({ r }: { r: AuditReport }) {
       <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))]">
         {c.metrics.map((m) => (
           <div key={m.key} className="border-r border-b border-line px-3 py-2">
-            <div className="annot !text-[9.5px]">{t(`compare.metric.${m.key}`)}</div>
+            <div className="annot">{t(`compare.metric.${m.key}`)}</div>
             <div
               className={cn(
                 "num text-[16px]",
@@ -583,7 +582,7 @@ function Compare({ r }: { r: AuditReport }) {
               {m.delta > 0 ? "+" : m.delta < 0 ? "−" : "±"}
               {fmt(m.key, m.delta)}
             </div>
-            <div className="num text-[10.5px] text-faint">
+            <div className="num text-[11px] text-faint">
               {fmt(m.key, m.before)} → {fmt(m.key, m.now)}
             </div>
           </div>

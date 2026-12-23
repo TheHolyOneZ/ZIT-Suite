@@ -22,7 +22,9 @@
     },
     "breadcrumb": "Sheet path",
     "searchOrRun": "Search or run a command…",
-    "backTo": "Back to {{title}}"
+    "backTo": "Back to {{title}}",
+    "collapseSidebar": "Collapse sidebar",
+    "expandSidebar": "Expand sidebar"
   },
   "theme": {
     "system": "System",

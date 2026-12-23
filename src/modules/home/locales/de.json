@@ -1,7 +1,6 @@
 {
   "title": "Home",
   "nav": "Home",
-  "kicker": "Build / Home",
   "subtitle": "Deine Projekte auf diesem Computer — Versionen speichern, zu GitHub hochladen und aktuell bleiben, ganz ohne Befehle.",
   "add": "Projektordner hinzufügen",
   "empty": {
@@ -15,8 +14,8 @@
     "missing": "Ordner nicht gefunden",
     "error": "Ordner kann nicht gelesen werden",
     "noCommits": "Noch nichts gespeichert",
-    "unsaved_one": "{{count}} ungespeicherte Änderung",
-    "unsaved_other": "{{count}} ungespeicherte Änderungen",
+    "unsaved_one": "{{n}} ungespeicherte Änderung",
+    "unsaved_other": "{{n}} ungespeicherte Änderungen",
     "notUploaded_one": "{{count}} gespeicherte Version noch nicht auf GitHub",
     "notUploaded_other": "{{count}} gespeicherte Versionen noch nicht auf GitHub",
     "newOnGitHub_one": "{{count}} neuere Version auf GitHub",
@@ -69,8 +68,8 @@
     "unrelated": "Kopiert, nicht geklont",
     "allSaved": "Alles gespeichert",
     "savedAgo": "zuletzt gespeichert {{when}}",
-    "unsaved_one": "{{count}} ungespeichert",
-    "unsaved_other": "{{count}} ungespeichert"
+    "unsaved_one": "{{n}} ungespeichert",
+    "unsaved_other": "{{n}} ungespeichert"
   },
   "auto": {
     "watching": "Prüft alle {{interval}}",
@@ -103,7 +102,7 @@
     "saved": "Gespeichert: {{summary}}",
     "uploaded": "Hochgeladen zu {{repo}}",
     "uploadFailed": "Gespeichert, aber das Hochladen schlug fehl",
-    "selected": "{{count}} von {{total}} ausgewählt",
+    "selected": "{{picked}} von {{total}} ausgewählt",
     "ctrlEnter": "Strg+Enter speichert",
     "selectAll": "Alle",
     "kinds": {
@@ -114,7 +113,12 @@
       "conflicted": "Konflikt"
     },
     "lastSaved": "Zuletzt gespeichert: {{summary}} · {{when}}",
-    "secretsWarn": "Einige davon sehen nach Geheimnissen aus (Schlüssel, .env). Entferne den Haken oder teile sie nicht, bevor du hochlädst."
+    "secretsWarn": "Einige davon sehen nach Geheimnissen aus (Schlüssel, .env). Entferne den Haken oder teile sie nicht, bevor du hochlädst.",
+    "bulky_one": "{{folder}} enthält {{files}} neue Datei. Wenn sie heruntergeladen oder erzeugt wurde, gehört sie nicht auf GitHub.",
+    "bulky_other": "{{folder}} enthält {{files}} neue Dateien. Wenn sie heruntergeladen oder erzeugt wurden, gehören sie nicht auf GitHub.",
+    "bulkyAction": "Ordner nicht teilen",
+    "more": "Die ersten {{listed}} von {{total}} geänderten Dateien. Beim Speichern sind die übrigen dabei, außer du wählst alles ab.",
+    "shortcut": "speichert"
   },
   "files": {
     "hint": "Haken = kommt auf GitHub. Kein Haken = bleibt nur auf diesem Computer.",
@@ -546,7 +550,9 @@
     "none": "Keine Zeilenänderungen (nur Modus oder Umbenennung)",
     "truncated": "Nur die ersten 5.000 Zeilen werden gezeigt",
     "show": "Änderungen zeigen",
-    "hide": "Änderungen ausblenden"
+    "hide": "Änderungen ausblenden",
+    "more_one": "{{count}} weitere Zeile anzeigen",
+    "more_other": "{{count}} weitere Zeilen anzeigen"
   },
   "park": {
     "button": "Änderungen parken",
@@ -578,7 +584,6 @@
     "manyDoneBody": "Die Änderungen sind wieder ungespeichert — speichere sie unter Änderungen als eine saubere Version."
   },
   "conflicts": {
-    "kicker": "Neuestes holen",
     "title": "Beide Seiten haben dieselben Dateien geändert",
     "intro": "Diese Dateien wurden hier und auf GitHub so geändert, dass sie sich nicht automatisch zusammenführen lassen. Wähle je Datei, welche Fassung bleibt — alles andere wird wie üblich zusammengeführt.",
     "mine": "Meine",
@@ -593,5 +598,33 @@
     "done_one": "Zusammengeführt — {{count}} Datei gewählt",
     "done_other": "Zusammengeführt — {{count}} Dateien gewählt",
     "resolve": "Je Datei wählen…"
+  },
+  "track": {
+    "folder": "Dein Ordner",
+    "saved": "Gespeicherte Versionen",
+    "github": "GitHub",
+    "none": "Noch keine"
+  },
+  "search": {
+    "placeholder": "Projekte durchsuchen",
+    "found": "{{count}} von {{total}}",
+    "none": "Kein Projekt passt zu „{{query}}“",
+    "noneBody": "Gesucht wird in Projektname, Ordner und GitHub-Repository.",
+    "clear": "Suche leeren",
+    "shortcut": "Projekte durchsuchen"
+  },
+  "visibility": {
+    "public": "Öffentlich",
+    "private": "Privat",
+    "makePublic": "Öffentlich machen",
+    "makePrivate": "Privat machen",
+    "surePublic": "Alle sehen es, auch alte Versionen. Sicher?",
+    "surePrivate": "Für alle anderen verbergen. Sicher?",
+    "sureStars_one": "Der {{count}} Stern geht verloren. Sicher?",
+    "sureStars_other": "Die {{count}} Sterne gehen verloren. Sicher?",
+    "nowPublic": "{{repo}} ist jetzt öffentlich",
+    "nowPrivate": "{{repo}} ist jetzt privat",
+    "fork": "Bei einem Fork lässt GitHub das nicht zu",
+    "archived": "Dieses Repository ist archiviert. Hol es zuerst aus dem Archiv."
   }
 }

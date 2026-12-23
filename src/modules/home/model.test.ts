@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
-import type { WorkspaceStatus } from "@/core/ipc";
-import { headline, isSensitive, nearestInterval, parseSlug, shortPath, suggestMessage } from "./model";
+import type { Workspace, WorkspaceStatus } from "@/core/ipc";
+import {
+  headline,
+  isSensitive,
+  legs,
+  searchWorkspaces,
+  visibilityChange,
+  nearestInterval,
+  parseSlug,
+  shortPath,
+  suggestMessage,
+} from "./model";
 
 const st = (p: Partial<WorkspaceStatus>): WorkspaceStatus => ({
   id: "w",
@@ -9,6 +19,8 @@ const st = (p: Partial<WorkspaceStatus>): WorkspaceStatus => ({
   branch: "main",
   has_commits: true,
   changes: [],
+  total: p.changes?.length ?? 0,
+  bulky: [],
   suggested_message: "",
   ahead: 0,
   behind: 0,
@@ -97,5 +109,49 @@ describe("home model", () => {
     expect(suggestMessage(["a", "b", "c", "d"].map((p) => ({ path: p, kind: "modified" as const })))).toBe(
       "Update 4 files: a, b and 2 more",
     );
+  });
+
+  it("draws the way from folder to GitHub", () => {
+    expect(legs(st({}), undefined, true)).toEqual({
+      save: { tone: "ok", waiting: false },
+      upload: { tone: "ok", waiting: false },
+    });
+    expect(legs(st({ total: 3, ahead: 1 }), undefined, true)).toEqual({
+      save: { tone: "warn", waiting: true },
+      upload: { tone: "accent", waiting: true },
+    });
+    expect(legs(st({ behind: 2 }), undefined, true).upload.back).toBe(true);
+    expect(legs(st({}), undefined, false).upload.tone).toBe("idle");
+  });
+
+  it("counts files it can't list in the suggested message", () => {
+    const some = [
+      { path: "a", kind: "new" as const },
+      { path: "b", kind: "new" as const },
+    ];
+    expect(suggestMessage(some, 9000)).toBe("Add 9000 files: a, b and 8998 more");
+    expect(suggestMessage(some.slice(1), 9000)).toBe("Add 9000 files");
+  });
+
+  it("finds projects by name, folder and repository", () => {
+    const w = (name: string, path: string, push_repo: string | null) =>
+      ({ name, path, push_repo, reference_repo: null }) as Workspace;
+    const list = [w("Notes", "/home/me/apps/notes", "me/atlas"), w("Ferry", "/home/me/tools/ferry", null)];
+    const names = (q: string) => searchWorkspaces(list, q).map((x) => x.name);
+    expect(names("")).toEqual(["Notes", "Ferry"]);
+    expect(names("ATLAS")).toEqual(["Notes"]);
+    expect(names("tools fer")).toEqual(["Ferry"]);
+    expect(names("null")).toEqual([]);
+  });
+
+  it("offers a visibility change only where GitHub allows it", () => {
+    const admin = { admin: true, push: true, pull: true };
+    expect(visibilityChange({ fork: false, archived: false, permissions: admin })).toBe("ok");
+    expect(visibilityChange({ fork: true, archived: false, permissions: admin })).toBe("fork");
+    expect(visibilityChange({ fork: true, archived: true, permissions: admin })).toBe("archived");
+    expect(visibilityChange({ fork: false, archived: false, permissions: { ...admin, admin: false } })).toBe(
+      "none",
+    );
+    expect(visibilityChange({ fork: false, archived: false, permissions: null })).toBe("none");
   });
 });

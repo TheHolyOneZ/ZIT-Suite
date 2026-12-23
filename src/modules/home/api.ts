@@ -1,5 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
-import { commands, unwrap, type SyncState } from "@/core/ipc";
+import { useQueries, useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { commands, unwrap, type SyncState, type TreeEntry } from "@/core/ipc";
 import { queryClient } from "@/core/query";
 
 export const homeKey = {
@@ -53,13 +53,20 @@ export function useBranches(id: string, enabled = true) {
   });
 }
 
+const treeQuery = (id: string, dir: string) => ({
+  queryKey: homeKey.tree(id, dir),
+  queryFn: () => unwrap(commands.wsTree(id, dir)),
+  staleTime: 5_000,
+});
+
 export function useTree(id: string, dir: string, enabled = true) {
-  return useQuery({
-    queryKey: homeKey.tree(id, dir),
-    queryFn: () => unwrap(commands.wsTree(id, dir)),
-    enabled,
-    staleTime: 5_000,
-  });
+  return useQuery({ ...treeQuery(id, dir), enabled });
+}
+
+const treesOf = (trees: UseQueryResult<TreeEntry[]>[]) => trees.map((q) => q.data);
+
+export function useTrees(id: string, dirs: string[]) {
+  return useQueries({ queries: dirs.map((dir) => treeQuery(id, dir)), combine: treesOf });
 }
 
 export function useSuggestions(id: string) {
@@ -78,16 +85,20 @@ export function useGitignore(id: string, enabled: boolean) {
   });
 }
 
-export function refreshLocal(id: string) {
+export function refreshFiles(id: string) {
   for (const k of [
     homeKey.status(id),
-    homeKey.history(id),
-    homeKey.branches(id),
     homeKey.suggestions(id),
     homeKey.gitignore(id),
+    ["home", "tree", id] as const,
   ])
     void queryClient.invalidateQueries({ queryKey: k });
-  void queryClient.invalidateQueries({ queryKey: ["home", "tree", id] });
+}
+
+export function refreshLocal(id: string) {
+  refreshFiles(id);
+  void queryClient.invalidateQueries({ queryKey: homeKey.history(id) });
+  void queryClient.invalidateQueries({ queryKey: homeKey.branches(id) });
   void recompare(id);
 }
 

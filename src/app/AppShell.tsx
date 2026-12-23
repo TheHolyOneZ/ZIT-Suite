@@ -4,9 +4,9 @@ import { useNavModules } from "@/core/modules/registry";
 import { useSheets } from "@/core/sheets/store";
 import { useUi } from "@/core/store/ui";
 import { CommandPalette } from "./CommandPalette";
-import { PillarBar } from "./PillarBar";
 import { SheetStack } from "./SheetStack";
 import { ShortcutsOverlay } from "./ShortcutsOverlay";
+import { Sidebar } from "./Sidebar";
 import { TitleBlock } from "./TitleBlock";
 
 function useEscapeFoldsSheet() {
@@ -46,12 +46,14 @@ export function AppShell() {
   });
 
   return (
-    <div className="flex h-full flex-col">
-      <TitleBlock />
-      <main className="relative min-h-0 flex-1 overflow-hidden bg-bg">
-        <SheetStack />
-      </main>
-      <PillarBar />
+    <div className="flex h-full">
+      <Sidebar />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <TitleBlock />
+        <main className="relative min-h-0 flex-1 overflow-hidden bg-bg">
+          <SheetStack />
+        </main>
+      </div>
       <CommandPalette />
       <ShortcutsOverlay />
     </div>

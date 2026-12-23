@@ -1,4 +1,5 @@
 use std::path::Path;
+use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -7,12 +8,18 @@ use tauri::{AppHandle, State};
 use crate::error::{AppError, AppResult};
 use crate::github::repos;
 use crate::state::AppState;
-use crate::workspace::git::{self, BranchInfo, CommitInfo, FileChange, ShareResult, Suggestion, TreeEntry, UpdateKind};
+use crate::workspace::git::{self, BranchInfo, BulkyFolder, CommitInfo, FileChange, ShareResult, Suggestion, TreeEntry, UpdateKind};
 use crate::workspace::store::Workspace;
 use crate::workspace::tools::{self, ConflictFile, Parked, Pick, WorkDiff};
 
 async fn blocking<T: Send + 'static>(f: impl FnOnce() -> AppResult<T> + Send + 'static) -> AppResult<T> {
     tauri::async_runtime::spawn_blocking(f).await.map_err(|e| AppError::new("internal.unknown").detail(e.to_string()))?
+}
+
+async fn changing<T: Send + 'static>(state: &State<'_, AppState>, id: &str, f: impl FnOnce() -> AppResult<T> + Send + 'static) -> AppResult<T> {
+    let done = blocking(f).await;
+    state.watchers.forget(id);
+    done
 }
 
 fn get(state: &State<'_, AppState>, id: &str) -> AppResult<Workspace> {
@@ -215,7 +222,7 @@ pub async fn ws_add(app: AppHandle, state: State<'_, AppState>, req: AddWorkspac
             let repo = git::open(&ws3.path)?;
             let mut done = Vec::new();
             if !git::changes(&repo)?.is_empty() {
-                git::commit(&repo, None, "First version", &git::signature(&repo, &name, &email)?)?;
+                git::commit(&repo, git::Which::All, "First version", &git::signature(&repo, &name, &email)?)?;
                 done.push("first_commit".to_string());
                 if ws3.push_repo.is_some() {
                     git::push(&repo, "origin", tok.as_deref())?;
@@ -261,6 +268,8 @@ pub struct WorkspaceStatus {
     pub branch: Option<String>,
     pub has_commits: bool,
     pub changes: Vec<FileChange>,
+    pub total: u32,
+    pub bulky: Vec<BulkyFolder>,
     pub suggested_message: String,
 
     pub ahead: Option<u32>,
@@ -269,12 +278,18 @@ pub struct WorkspaceStatus {
     pub watching: bool,
 }
 
+const LISTED_CHANGES: usize = 5000;
+
 #[tauri::command]
 #[specta::specta]
 pub async fn ws_status(state: State<'_, AppState>, id: String) -> AppResult<WorkspaceStatus> {
     let ws = get(&state, &id)?;
     let watching = state.watchers.is_running(&id);
-    blocking(move || {
+    let (version, known) = state.watchers.known(&id);
+    let known = known.filter(|_| watching);
+    let slot = if known.is_none() { state.watchers.scan_slot().await } else { None };
+    let (status, scanned) = blocking(move || {
+        let _slot = slot;
         let fail = |e: AppError| WorkspaceStatus {
             id: ws.id.clone(),
             ok: false,
@@ -282,6 +297,8 @@ pub async fn ws_status(state: State<'_, AppState>, id: String) -> AppResult<Work
             branch: None,
             has_commits: false,
             changes: vec![],
+            total: 0,
+            bulky: vec![],
             suggested_message: String::new(),
             ahead: None,
             behind: None,
@@ -289,20 +306,23 @@ pub async fn ws_status(state: State<'_, AppState>, id: String) -> AppResult<Work
             watching,
         };
         if !Path::new(&ws.path).is_dir() {
-            return Ok(fail(AppError::new("workspace.no_folder").detail(ws.path.clone())));
+            return Ok((fail(AppError::new("workspace.no_folder").detail(ws.path.clone())), None));
         }
         let repo = match git::open(&ws.path) {
             Ok(r) => r,
-            Err(e) => return Ok(fail(e)),
+            Err(e) => return Ok((fail(e), None)),
         };
         let branch = git::current_branch(&repo)?;
-        let changes = git::changes(&repo)?;
+        let changes = match known {
+            Some(c) => c,
+            None => Arc::new(git::changes(&repo)?),
+        };
         let ab = match (&branch, &ws.push_repo) {
             (Some(b), Some(_)) => git::ahead_behind(&repo, "origin", b)?,
             _ => None,
         };
         let has_commits = repo.head().is_ok();
-        Ok(WorkspaceStatus {
+        let status = WorkspaceStatus {
             id: ws.id.clone(),
             ok: true,
             error: None,
@@ -312,11 +332,18 @@ pub async fn ws_status(state: State<'_, AppState>, id: String) -> AppResult<Work
             ahead: ab.map(|x| x.0 as u32),
             behind: ab.map(|x| x.1 as u32),
             branch,
-            changes,
+            total: changes.len() as u32,
+            bulky: git::bulky_folders(&changes),
+            changes: changes.iter().take(LISTED_CHANGES).cloned().collect(),
             watching,
-        })
+        };
+        Ok((status, Some(changes)))
     })
-    .await
+    .await?;
+    if let Some(c) = scanned.filter(|_| watching) {
+        state.watchers.remember(&id, version, c);
+    }
+    Ok(status)
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Type)]
@@ -467,13 +494,18 @@ pub struct CommitOutcome {
 
 #[tauri::command]
 #[specta::specta]
-pub async fn ws_commit(state: State<'_, AppState>, id: String, paths: Option<Vec<String>>, message: String, push: bool) -> AppResult<CommitOutcome> {
+pub async fn ws_commit(state: State<'_, AppState>, id: String, paths: Option<Vec<String>>, except: Vec<String>, message: String, push: bool) -> AppResult<CommitOutcome> {
     let ws = get(&state, &id)?;
     let (name, email) = state.git_identity();
     let tok = token(&state);
-    blocking(move || {
+    changing(&state, &id, move || {
         let repo = git::open(&ws.path)?;
-        let commit = git::commit(&repo, paths.as_deref(), &message, &git::signature(&repo, &name, &email)?)?;
+        let which = match &paths {
+            Some(p) => git::Which::Only(p),
+            None if except.is_empty() => git::Which::All,
+            None => git::Which::Except(&except),
+        };
+        let commit = git::commit(&repo, which, &message, &git::signature(&repo, &name, &email)?)?;
         if push && ws.push_repo.is_some() {
             return Ok(match git::push(&repo, "origin", tok.as_deref()) {
                 Ok(()) => CommitOutcome { commit, pushed: true, push_error: None },
@@ -517,7 +549,7 @@ pub async fn ws_get_latest(state: State<'_, AppState>, id: String, source: Sourc
     let ws = get(&state, &id)?;
     let (name, email) = state.git_identity();
     let tok = token(&state);
-    blocking(move || {
+    changing(&state, &id, move || {
         let repo = git::open(&ws.path)?;
         let remote = remote_for(&ws, source)?;
         git::fetch(&repo, remote, tok.as_deref())?;
@@ -537,14 +569,14 @@ pub async fn ws_branches(state: State<'_, AppState>, id: String) -> AppResult<Ve
 #[specta::specta]
 pub async fn ws_branch_create(state: State<'_, AppState>, id: String, name: String, then_switch: bool) -> AppResult<()> {
     let ws = get(&state, &id)?;
-    blocking(move || git::create_branch(&git::open(&ws.path)?, &name, then_switch)).await
+    changing(&state, &id, move || git::create_branch(&git::open(&ws.path)?, &name, then_switch)).await
 }
 
 #[tauri::command]
 #[specta::specta]
 pub async fn ws_branch_switch(state: State<'_, AppState>, id: String, name: String) -> AppResult<()> {
     let ws = get(&state, &id)?;
-    blocking(move || git::switch_branch(&git::open(&ws.path)?, &name)).await
+    changing(&state, &id, move || git::switch_branch(&git::open(&ws.path)?, &name)).await
 }
 
 #[tauri::command]
@@ -558,7 +590,7 @@ pub async fn ws_tree(state: State<'_, AppState>, id: String, dir: String) -> App
 #[specta::specta]
 pub async fn ws_set_shared(state: State<'_, AppState>, id: String, path: String, dir: bool, shared: bool) -> AppResult<ShareResult> {
     let ws = get(&state, &id)?;
-    blocking(move || git::set_shared(&ws.path, &path, dir, shared)).await
+    changing(&state, &id, move || git::set_shared(&ws.path, &path, dir, shared)).await
 }
 
 #[tauri::command]
@@ -572,14 +604,14 @@ pub async fn ws_gitignore(state: State<'_, AppState>, id: String) -> AppResult<S
 #[specta::specta]
 pub async fn ws_gitignore_save(state: State<'_, AppState>, id: String, text: String) -> AppResult<()> {
     let ws = get(&state, &id)?;
-    blocking(move || git::write_gitignore(&git::open(&ws.path)?, &text)).await
+    changing(&state, &id, move || git::write_gitignore(&git::open(&ws.path)?, &text)).await
 }
 
 #[tauri::command]
 #[specta::specta]
 pub async fn ws_ignore_add(state: State<'_, AppState>, id: String, patterns: Vec<String>) -> AppResult<u32> {
     let ws = get(&state, &id)?;
-    blocking(move || git::add_ignore_patterns(&git::open(&ws.path)?, &patterns).map(|n| n as u32)).await
+    changing(&state, &id, move || git::add_ignore_patterns(&git::open(&ws.path)?, &patterns).map(|n| n as u32)).await
 }
 
 #[tauri::command]
@@ -593,7 +625,7 @@ pub async fn ws_suggestions(state: State<'_, AppState>, id: String) -> AppResult
 #[specta::specta]
 pub async fn ws_discard(state: State<'_, AppState>, id: String, paths: Vec<String>) -> AppResult<()> {
     let ws = get(&state, &id)?;
-    blocking(move || git::discard(&git::open(&ws.path)?, &paths)).await
+    changing(&state, &id, move || git::discard(&git::open(&ws.path)?, &paths)).await
 }
 
 fn workflow_path(name: &str) -> AppResult<String> {
@@ -610,7 +642,7 @@ fn workflow_path(name: &str) -> AppResult<String> {
 pub async fn ws_add_workflow(state: State<'_, AppState>, id: String, name: String, content: String) -> AppResult<String> {
     let ws = get(&state, &id)?;
     let rel = workflow_path(&name)?;
-    blocking(move || {
+    changing(&state, &id, move || {
         let full = Path::new(&ws.path).join(&rel);
         if full.exists() {
             return Err(AppError::new("workspace.workflow_exists").detail(rel));
@@ -630,7 +662,7 @@ pub async fn ws_save_workflow(state: State<'_, AppState>, id: String, name: Stri
     if let Some(old) = &old_path {
         workflow_path(old.trim_start_matches(".github/workflows/"))?;
     }
-    blocking(move || {
+    changing(&state, &id, move || {
         let root = Path::new(&ws.path);
         let full = root.join(&rel);
 
@@ -652,7 +684,7 @@ pub async fn ws_save_workflow(state: State<'_, AppState>, id: String, name: Stri
 pub async fn ws_delete_workflow(state: State<'_, AppState>, id: String, path: String) -> AppResult<()> {
     let ws = get(&state, &id)?;
     workflow_path(path.trim_start_matches(".github/workflows/"))?;
-    blocking(move || match std::fs::remove_file(Path::new(&ws.path).join(&path)) {
+    changing(&state, &id, move || match std::fs::remove_file(Path::new(&ws.path).join(&path)) {
         Ok(()) => Ok(()),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
         Err(e) => Err(AppError::new("workspace.io").detail(e.to_string())),
@@ -703,14 +735,14 @@ pub async fn ws_recreate(app: AppHandle, state: State<'_, AppState>, id: String,
     Ok(ws)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn ws_open_terminal(state: State<'_, AppState>, id: String) -> AppResult<String> {
     let ws = get(&state, &id)?;
     crate::platform::open_terminal(std::path::Path::new(&ws.path)).map_err(|e| AppError::new("workspace.no_terminal").detail(e.to_string()))
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn ws_open_editor(state: State<'_, AppState>, id: String) -> AppResult<String> {
     let ws = get(&state, &id)?;
@@ -728,7 +760,7 @@ pub async fn ws_diff(state: State<'_, AppState>, id: String, path: String) -> Ap
 #[specta::specta]
 pub async fn ws_undo_last(state: State<'_, AppState>, id: String) -> AppResult<CommitInfo> {
     let ws = get(&state, &id)?;
-    blocking(move || tools::undo_last(&git::open(&ws.path)?)).await
+    changing(&state, &id, move || tools::undo_last(&git::open(&ws.path)?)).await
 }
 
 #[tauri::command]
@@ -736,7 +768,7 @@ pub async fn ws_undo_last(state: State<'_, AppState>, id: String) -> AppResult<C
 pub async fn ws_park(state: State<'_, AppState>, id: String, message: String) -> AppResult<()> {
     let ws = get(&state, &id)?;
     let (name, email) = state.git_identity();
-    blocking(move || {
+    changing(&state, &id, move || {
         let mut repo = git::open(&ws.path)?;
         let sig = git::signature(&repo, &name, &email)?;
         tools::park(&mut repo, &message, &sig)
@@ -755,7 +787,7 @@ pub async fn ws_parked(state: State<'_, AppState>, id: String) -> AppResult<Vec<
 #[specta::specta]
 pub async fn ws_unpark(state: State<'_, AppState>, id: String, index: u32) -> AppResult<()> {
     let ws = get(&state, &id)?;
-    blocking(move || tools::unpark(&mut git::open(&ws.path)?, index)).await
+    changing(&state, &id, move || tools::unpark(&mut git::open(&ws.path)?, index)).await
 }
 
 #[tauri::command]
@@ -777,7 +809,7 @@ pub async fn ws_conflicts(state: State<'_, AppState>, id: String, source: Source
 pub async fn ws_resolve(state: State<'_, AppState>, id: String, source: Source, branch: String, picks: Vec<(String, Pick)>) -> AppResult<UpdateKind> {
     let ws = get(&state, &id)?;
     let (name, email) = state.git_identity();
-    blocking(move || {
+    changing(&state, &id, move || {
         let repo = git::open(&ws.path)?;
         tools::merge_with_picks(&repo, remote_for(&ws, source)?, &branch, &picks, &git::signature(&repo, &name, &email)?)
     })
@@ -788,5 +820,5 @@ pub async fn ws_resolve(state: State<'_, AppState>, id: String, source: Source, 
 #[specta::specta]
 pub async fn ws_undo_since(state: State<'_, AppState>, id: String, sha: String) -> AppResult<Vec<CommitInfo>> {
     let ws = get(&state, &id)?;
-    blocking(move || tools::undo_since(&git::open(&ws.path)?, &sha)).await
+    changing(&state, &id, move || tools::undo_since(&git::open(&ws.path)?, &sha)).await
 }

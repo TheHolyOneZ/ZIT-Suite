@@ -91,7 +91,7 @@ export function ActionsTab({ ws, repo, onAdded }: { ws: Workspace; repo: string;
       <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
         <Stat label={t("actionsTab.runsLabel")} value={formatNumber(stats.total)} />
         <div>
-          <div className="annot !text-[9.5px]">{t("actionsTab.successRate")}</div>
+          <div className="annot">{t("actionsTab.successRate")}</div>
           <div className="flex items-center gap-2">
             <span
               className={cn(
@@ -118,7 +118,7 @@ export function ActionsTab({ ws, repo, onAdded }: { ws: Workspace; repo: string;
         />
         {stats.lastFailure && (
           <div className="min-w-0">
-            <div className="annot !text-[9.5px]">{t("actionsTab.lastFailure")}</div>
+            <div className="annot">{t("actionsTab.lastFailure")}</div>
             <button
               className="max-w-[220px] cursor-default truncate text-left text-[12.5px] text-danger hover:underline"
               onClick={() => void openUrl(stats.lastFailure!.html_url)}
@@ -179,7 +179,7 @@ export function ActionsTab({ ws, repo, onAdded }: { ws: Workspace; repo: string;
           >
             <Mark glyph="hourglass" tone="accent" />
             <span className="min-w-0">
-              <span className="num block truncate text-[12.5px]">{e.path}</span>
+              <span className="font-mono block truncate text-[12.5px]">{e.path}</span>
               <span className="text-[11px] text-accent">{t("actionsTab.notUploaded")}</span>
             </span>
             <IconButton
@@ -242,7 +242,7 @@ export function ActionsTab({ ws, repo, onAdded }: { ws: Workspace; repo: string;
 function Stat({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
   return (
     <div>
-      <div className="annot !text-[9.5px]">{label}</div>
+      <div className="annot">{label}</div>
       <div className={cn("num text-[17px]", accent && "text-accent")}>{value}</div>
     </div>
   );
@@ -299,7 +299,7 @@ function WorkflowRow({
           {!enabled && <Badge tone="idle">{t("actionsTab.off")}</Badge>}
           {changed && <Badge tone="accent">{t("wf.changedLocally")}</Badge>}
         </span>
-        <span className="num block truncate text-[11px] text-faint">{w.path}</span>
+        <span className="font-mono block truncate text-[11px] text-faint">{w.path}</span>
       </button>
 
       <span className="flex items-center gap-0.5" title={t("actionsTab.history")}>

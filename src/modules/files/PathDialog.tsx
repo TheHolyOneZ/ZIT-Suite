@@ -60,7 +60,6 @@ export function PathDialog({
       open
       onClose={onClose}
       width={520}
-      kicker={t("title")}
       title={req.mode === "new" ? t("path.newTitle") : t("path.renameTitle")}
       footer={
         <>

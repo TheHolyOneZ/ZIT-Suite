@@ -45,7 +45,6 @@ export function FilesPage() {
     <div className="relative flex h-full flex-col">
       {!ui.focus && (
         <PageHeader
-          kicker={t("kicker")}
           title={t("title")}
           meta={<span>{t("subtitle")}</span>}
           actions={

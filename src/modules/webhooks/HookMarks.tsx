@@ -53,11 +53,11 @@ export function EventList({ events, max = 2 }: { events: string[]; max?: number 
   return (
     <span className="flex min-w-0 items-center gap-1">
       {s.shown.map((e) => (
-        <span key={e} className="num truncate rounded-[3px] border border-line px-1 text-[10.5px] text-dim">
+        <span key={e} className="num truncate rounded-[var(--radius-sm)] border border-line px-1 text-[11px] text-dim">
           {e}
         </span>
       ))}
-      {s.more > 0 && <span className="num text-[10.5px] text-faint">+{s.more}</span>}
+      {s.more > 0 && <span className="num text-[11px] text-faint">+{s.more}</span>}
     </span>
   );
 }

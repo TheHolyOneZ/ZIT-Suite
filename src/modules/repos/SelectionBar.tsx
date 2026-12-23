@@ -41,7 +41,7 @@ export function SelectionBar() {
           className="absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5 rounded-[var(--radius)] border border-line-strong bg-surface py-1.5 pr-1.5 pl-3 shadow-[var(--shadow)]"
         >
           <span className="num mr-2 flex items-center gap-2 text-[12px]">
-            <span className="flex h-5 min-w-5 items-center justify-center rounded-[3px] bg-accent px-1 text-accent-fg">
+            <span className="flex h-5 min-w-5 items-center justify-center rounded-[var(--radius-sm)] bg-accent px-1 text-accent-fg">
               {names.length}
             </span>
             <span className="annot">{t("selection.selected")}</span>

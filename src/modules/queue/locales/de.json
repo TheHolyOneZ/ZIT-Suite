@@ -1,6 +1,5 @@
 {
   "title": "Warteschlange",
-  "kicker": "System / Vorgänge",
   "meta": "{{done}} von {{total}} erledigt",
   "phase": {
     "idle": "Bereit",
@@ -106,7 +105,6 @@
     "body": "{{done}} erledigt · {{failed}} fehlgeschlagen"
   },
   "confirm": {
-    "kicker": "Probelauf",
     "title_one": "{{count}} Vorgang prüfen",
     "title_other": "{{count}} Vorgänge prüfen",
     "word": "löschen",

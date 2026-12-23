@@ -21,6 +21,7 @@ export default defineModule({
   },
   globals: [HomeSync, AddWorkspaceDialog, CloneHost, ConflictHost],
   requiredScopes: ["repo"],
+  shortcuts: [{ keys: ["/"], labelKey: "home:search.shortcut" }],
   commands: [
     {
       id: "add",

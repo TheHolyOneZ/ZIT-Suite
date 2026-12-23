@@ -39,7 +39,6 @@ export function GrantDialog() {
     <Dialog
       open={!!grant}
       onClose={() => set({ grant: null })}
-      kicker={t("grant.kicker")}
       title={mode === "add" ? t("grant.titleAdd") : t("grant.titleRemove")}
       width={720}
       footer={

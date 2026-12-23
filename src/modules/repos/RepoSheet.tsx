@@ -124,7 +124,7 @@ export function RepoSheet({ params }: { params: SheetParams }) {
           <div className="grid grid-cols-3 border-t border-l border-line bg-surface 2xl:grid-cols-6">
             {stats.map(([k, v]) => (
               <div key={k} className="border-r border-b border-line px-3 py-3">
-                <div className="annot !text-[9.5px]">{k}</div>
+                <div className="annot">{k}</div>
                 <div className="num mt-1 truncate text-[16px]">{v}</div>
               </div>
             ))}
@@ -193,7 +193,7 @@ export function RepoSheet({ params }: { params: SheetParams }) {
               ] as const
             ).map(([k, v]) => (
               <div key={k}>
-                <div className="annot !text-[9.5px]">{k}</div>
+                <div className="annot">{k}</div>
                 <div className="mt-0.5 text-dim">{formatDate(v)}</div>
               </div>
             ))}
@@ -210,7 +210,7 @@ export function RepoSheet({ params }: { params: SheetParams }) {
             actionsEnabled ||
             branchesEnabled ||
             releasesEnabled) && (
-            <Panel ticks className="p-3">
+            <Panel className="p-3">
               <div className="annot mb-2">{t("detail.jumpTo")}</div>
               <div className="space-y-1">
                 {(
@@ -249,7 +249,7 @@ export function RepoSheet({ params }: { params: SheetParams }) {
                   <button
                     key={tab}
                     onClick={() => sheets.openWith(module, { repo: repo.full_name, tab })}
-                    className="flex h-8 w-full items-center gap-2 rounded-[3px] px-2 text-left text-[12.5px] text-dim hover:bg-surface-2 hover:text-text cursor-default"
+                    className="flex h-8 w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 text-left text-[12.5px] text-dim hover:bg-surface-2 hover:text-text cursor-default"
                   >
                     <Icon size={14} />
                     <span className="flex-1">{label}</span>
@@ -260,7 +260,7 @@ export function RepoSheet({ params }: { params: SheetParams }) {
             </Panel>
           )}
 
-          <Panel ticks className="p-3">
+          <Panel className="p-3">
             <div className="annot mb-2">{t("detail.operations")}</div>
             <p className="mb-3 text-[11.5px] text-faint">{t("detail.operationsHint")}</p>
             <div className="grid gap-2">

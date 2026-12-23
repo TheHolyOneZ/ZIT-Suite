@@ -89,7 +89,6 @@ export function CreateRepoDialog({ onClose }: { onClose: () => void }) {
       open
       onClose={onClose}
       width={620}
-      kicker={t("title")}
       title={t("create.title")}
       footer={
         <>

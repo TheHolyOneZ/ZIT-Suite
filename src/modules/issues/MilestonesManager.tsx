@@ -160,7 +160,7 @@ function MilestoneRow({ repo, m }: { repo: string; m: Milestone }) {
           <button
             onClick={del.onClick}
             title={t("labels.delete")}
-            className="flex h-7 items-center gap-1 rounded-[3px] px-1.5 text-faint hover:text-danger cursor-default"
+            className="flex h-7 items-center gap-1 rounded-[var(--radius-sm)] px-1.5 text-faint hover:text-danger cursor-default"
           >
             <Trash2 size={14} />
             {del.armed && <span className="text-[11px] text-danger">?</span>}
@@ -211,7 +211,7 @@ function MilestoneEditor({
   };
 
   return (
-    <Panel ticks className="space-y-2 bg-surface-2 p-4">
+    <Panel className="space-y-2 bg-surface-2 p-4">
       <div className="grid grid-cols-[minmax(0,1fr)_170px] gap-2">
         <Input
           autoFocus

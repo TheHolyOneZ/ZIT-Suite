@@ -19,7 +19,7 @@ export function SignatureDialog({ onClose }: { onClose: () => void }) {
   }, [secret, payload]);
   const verdict = computed && header.trim() ? sameSignature(computed, header) : null;
   return (
-    <Dialog open onClose={onClose} width={640} kicker={t("title")} title={t("sig.title")}>
+    <Dialog open onClose={onClose} width={640} title={t("sig.title")}>
       <div className="space-y-3">
         <div>
           <Label hint={t("sig.secretHint")}>{t("sig.secret")}</Label>
@@ -31,7 +31,7 @@ export function SignatureDialog({ onClose }: { onClose: () => void }) {
             value={payload}
             onChange={(e) => setPayload(e.target.value)}
             rows={7}
-            className="num w-full resize-y rounded-[var(--radius)] border border-line-strong bg-surface-2 px-2.5 py-2 text-[12px] outline-none focus:border-accent"
+            className="font-mono w-full resize-y rounded-[var(--radius)] border border-line-strong bg-surface-2 px-2.5 py-2 text-[12px] outline-none focus:border-accent"
           />
         </div>
         <div>
@@ -45,7 +45,7 @@ export function SignatureDialog({ onClose }: { onClose: () => void }) {
         </div>
         {computed && (
           <div className="rounded-[var(--radius)] border border-line px-3 py-2 text-[12px]">
-            <div className="annot !text-[9.5px]">{t("sig.computed")}</div>
+            <div className="annot">{t("sig.computed")}</div>
             <div className="num break-all text-dim">{computed}</div>
             {verdict !== null && (
               <div className={`mt-1.5 flex items-center gap-2 ${verdict ? "text-ok" : "text-danger"}`}>

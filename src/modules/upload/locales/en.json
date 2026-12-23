@@ -1,7 +1,6 @@
 {
   "title": "Upload",
   "nav": "Upload",
-  "kicker": "Build",
   "subtitle": "Pick a repository and a folder, tick what goes up, upload — and forget about it. No workspace, no history to manage.",
   "repo": "Repository",
   "repoPlaceholder": "Choose a repository…",

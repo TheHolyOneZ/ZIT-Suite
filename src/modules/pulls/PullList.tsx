@@ -129,7 +129,7 @@ function Row({ pull, index, top }: { pull: PullSummary; index: number; top: numb
           )}
         </div>
         <div className="mt-1 flex h-[19px] items-center gap-1 overflow-hidden">
-          <span className="num mr-1 shrink-0 text-[10.5px] text-faint">
+          <span className="num mr-1 shrink-0 text-[11px] text-faint">
             {t("list.byAt", { login: pull.author?.login ?? "ghost", when: formatRelative(pull.updated_at) })}
           </span>
           {!compact && pull.labels.slice(0, 3).map((l) => <LabelChip key={l.name} label={l} />)}
@@ -140,7 +140,7 @@ function Row({ pull, index, top }: { pull: PullSummary; index: number; top: numb
           <ChecksMark state={pull.checks} />
           <ReviewBadge decision={pull.review_decision} />
         </div>
-        <div className="num flex items-center gap-2 text-[10.5px]">
+        <div className="num flex items-center gap-2 text-[11px]">
           <span className="text-ok">+{pull.additions}</span>
           <span className="text-danger">−{pull.deletions}</span>
           {pull.comments > 0 && (

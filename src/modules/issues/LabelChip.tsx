@@ -14,7 +14,7 @@ export function LabelChip({
   return (
     <span
       className={cn(
-        "inline-flex h-[19px] max-w-[180px] items-center gap-1.5 rounded-[3px] border pr-1.5 pl-1 text-[11px] whitespace-nowrap",
+        "inline-flex h-[19px] max-w-[180px] items-center gap-1.5 rounded-[var(--radius-sm)] border pr-1.5 pl-1 text-[11px] whitespace-nowrap",
         className,
       )}
       style={{

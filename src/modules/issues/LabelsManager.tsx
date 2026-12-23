@@ -83,7 +83,7 @@ export function LabelsManager() {
         ) : isError ? (
           <EmptyState title={errorMessage(error)} />
         ) : (
-          <Panel ticks>
+          <Panel>
             {creating && <LabelEditor repo={repo} onDone={() => setCreating(false)} />}
             <div className="annot grid grid-cols-[220px_minmax(0,1fr)_90px_70px] gap-3 border-b border-line px-4 py-2">
               <span>{t("labels.name")}</span>
@@ -136,7 +136,7 @@ function LabelRow({ repo, label }: { repo: string; label: Label }) {
         <button
           onClick={del.onClick}
           title={t("labels.delete")}
-          className="flex h-7 items-center gap-1 rounded-[3px] px-1.5 text-faint hover:text-danger cursor-default"
+          className="flex h-7 items-center gap-1 rounded-[var(--radius-sm)] px-1.5 text-faint hover:text-danger cursor-default"
         >
           <Trash2 size={14} />
           {del.armed && <span className="text-[11px] text-danger">?</span>}
@@ -285,7 +285,7 @@ function LabelSyncDialog({
     <Dialog
       open
       onClose={onClose}
-      kicker={fromRepo ? t("sync.kickerFrom", { repo: fromRepo }) : t("sync.kickerStarter")}
+      context={fromRepo ? t("sync.kickerFrom", { repo: fromRepo }) : t("sync.kickerStarter")}
       title={t("sync.title")}
       width={760}
       footer={
@@ -324,7 +324,7 @@ function LabelSyncDialog({
                 key={l.name}
                 type="button"
                 onClick={() => setLabels(toggle(labels, l.name))}
-                className="flex h-8 w-full items-center gap-2 rounded-[3px] px-2 hover:bg-surface-2 cursor-default"
+                className="flex h-8 w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 hover:bg-surface-2 cursor-default"
               >
                 <Checkbox checked={labels.has(l.name)} onChange={() => setLabels(toggle(labels, l.name))} />
                 <LabelChip label={l} />
@@ -351,7 +351,7 @@ function LabelSyncDialog({
                 key={r.id}
                 type="button"
                 onClick={() => setTargets(toggle(targets, r.full_name))}
-                className="flex h-8 w-full items-center gap-2 rounded-[3px] px-2 text-left hover:bg-surface-2 cursor-default"
+                className="flex h-8 w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 text-left hover:bg-surface-2 cursor-default"
               >
                 <Checkbox
                   checked={targets.has(r.full_name)}

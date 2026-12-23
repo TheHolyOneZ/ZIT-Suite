@@ -1,6 +1,5 @@
 {
   "title": "Branches",
-  "kicker": "Build",
   "subtitle": "Every branch: how far it is from the default, merged or stale, protected, in a PR — rename, protect, clean up.",
   "pickRepo": "Pick a repository…",
   "start": "Pick a repository",

@@ -161,7 +161,6 @@ export function WorkflowEditor({
       open
       onClose={onClose}
       width={980}
-      kicker={t("tabs.actions")}
       title={req.mode === "edit" ? t("wf.editTitle", { name: ownName }) : t("actionsTab.addTitle")}
       footer={
         <>
@@ -207,7 +206,7 @@ export function WorkflowEditor({
                   key={w.id}
                   onClick={() => pickTemplate(w.id)}
                   className={cn(
-                    "block w-full cursor-default rounded-[3px] border px-2.5 py-2 text-left",
+                    "block w-full cursor-default rounded-[var(--radius-sm)] border px-2.5 py-2 text-left",
                     tpl === w.id ? "border-accent bg-surface-2" : "border-transparent hover:bg-surface-2",
                   )}
                 >

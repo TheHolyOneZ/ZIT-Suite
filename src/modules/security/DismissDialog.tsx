@@ -41,7 +41,7 @@ export function DismissDialog() {
       open
       onClose={close}
       width={520}
-      kicker={t(`kind.${req.kind}`)}
+      context={t(`kind.${req.kind}`)}
       title={
         secret
           ? t("dismissDialog.resolveTitle", { count: req.alerts.length })
@@ -67,7 +67,7 @@ export function DismissDialog() {
             {REASONS[req.kind].map((r) => (
               <label
                 key={r}
-                className="flex cursor-default items-start gap-2 rounded-[3px] px-2 py-1.5 hover:bg-surface-2"
+                className="flex cursor-default items-start gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 hover:bg-surface-2"
               >
                 <input
                   type="radio"

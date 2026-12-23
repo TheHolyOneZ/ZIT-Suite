@@ -78,7 +78,6 @@ export function ReposPage() {
   return (
     <div className="relative flex h-full flex-col">
       <PageHeader
-        kicker={t("kicker")}
         title={t("title")}
         meta={
           <>
@@ -213,7 +212,7 @@ function HealthStrip() {
             <div className="flex items-center gap-2">
               <Mark glyph={healthGlyph[h]} tone={healthTone[h]} size={11} />
               <span className="annot">{t(`health.${h}`)}</span>
-              <span className="num ml-auto text-[10.5px] text-faint">
+              <span className="num ml-auto text-[11px] text-faint">
                 {formatNumber(counts[h] / total, { style: "percent" })}
               </span>
             </div>

@@ -1,6 +1,5 @@
 {
   "title": "Collaborators",
-  "kicker": "Manage / Access",
   "subtitle": "Who can touch which repository — across everything you administer.",
   "meta": {
     "repos_one": "{{count}} repo scanned",
@@ -97,7 +96,6 @@
   },
   "grant": {
     "button": "Grant access",
-    "kicker": "Bulk access",
     "titleAdd": "Grant access",
     "titleRemove": "Revoke access",
     "add": "Grant",

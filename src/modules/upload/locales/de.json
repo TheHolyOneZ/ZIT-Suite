@@ -1,7 +1,6 @@
 {
   "title": "Hochladen",
   "nav": "Hochladen",
-  "kicker": "Build",
   "subtitle": "Repository und Ordner wählen, abhaken was hoch soll, hochladen — und fertig. Kein Arbeitsbereich, keine Historie zu pflegen.",
   "repo": "Repository",
   "repoPlaceholder": "Repository wählen…",

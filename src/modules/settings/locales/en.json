@@ -1,6 +1,5 @@
 {
   "title": "Settings",
-  "kicker": "System / Preferences",
   "meta": "Stored locally on this machine.",
   "panel": {
     "general": "General",

@@ -210,7 +210,7 @@ export function FileDiffSheet({ params }: { params: SheetParams }) {
               ))}
             </div>
           )}
-          <table className="num w-full border-collapse text-[12px] leading-[1.55]">
+          <table className="font-mono w-full border-collapse text-[12px] leading-[1.55]">
             <tbody>
               {rows.map((r, i) => {
                 const a = anchorOf(r);
@@ -247,7 +247,7 @@ export function FileDiffSheet({ params }: { params: SheetParams }) {
                             <button
                               onClick={(e) => pick(a, e.shiftKey)}
                               title={t("review.addHint")}
-                              className="flex size-5 items-center justify-center rounded-[3px] bg-accent text-accent-fg opacity-0 group-hover:opacity-100 cursor-default"
+                              className="flex size-5 items-center justify-center rounded-[var(--radius-sm)] bg-accent text-accent-fg opacity-0 group-hover:opacity-100 cursor-default"
                             >
                               <MessageSquarePlus size={11} />
                             </button>
@@ -290,7 +290,7 @@ export function FileDiffSheet({ params }: { params: SheetParams }) {
                                 className="mr-4 ml-[104px] flex items-start gap-2 rounded-[var(--radius)] border border-dashed border-accent px-3 py-2 font-sans text-[12.5px]"
                                 style={{ whiteSpace: "pre-wrap" }}
                               >
-                                <span className="annot !text-[9.5px] text-accent">{t("batch.pending")}</span>
+                                <span className="annot text-accent">{t("batch.pending")}</span>
                                 <span className="min-w-0 flex-1">{d.body}</span>
                                 <IconButton
                                   icon={X}
@@ -310,7 +310,7 @@ export function FileDiffSheet({ params }: { params: SheetParams }) {
                             className="mr-4 ml-[104px] space-y-2 font-sans"
                             style={{ whiteSpace: "normal" }}
                           >
-                            <div className="annot !text-[9.5px]">
+                            <div className="annot">
                               {draft!.start
                                 ? t("review.onRange", {
                                     from: draft!.start,

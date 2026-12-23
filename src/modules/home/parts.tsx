@@ -2,13 +2,15 @@ import { useTranslation } from "react-i18next";
 import { ArrowDown, ArrowUp, GitBranch, GitFork } from "lucide-react";
 import type { RemoteCompare, Workspace } from "@/core/ipc";
 import { cn } from "@/core/cn";
+import { formatNumber } from "@/core/i18n/format";
 import { Mark } from "@/ui";
 import { intervalLabel, type Headline } from "./model";
 
 export function HeadlineText({ h, className }: { h: Headline | null; className?: string }) {
   const { t } = useTranslation("home");
   if (!h) return <span className={cn("text-faint", className)}>…</span>;
-  const text = "count" in h ? t(`state.${h.key}`, { count: h.count }) : t(`state.${h.key}`);
+  const text =
+    "count" in h ? t(`state.${h.key}`, { count: h.count, n: formatNumber(h.count) }) : t(`state.${h.key}`);
   return (
     <span
       className={cn("flex items-center gap-2", className)}
@@ -28,17 +30,13 @@ export function GitTerm({
   term: "commit" | "push" | "pull" | "branch" | "gitignore" | "fetch" | "stash" | "reset";
 }) {
   const { t } = useTranslation("home");
-  return (
-    <span className="num ml-1 rounded-[3px] border border-line px-1 text-[9.5px] font-normal tracking-wide text-faint lowercase">
-      {t(`git.${term}`)}
-    </span>
-  );
+  return <span className="ml-0.5 text-[12px] font-normal lowercase opacity-60">{t(`git.${term}`)}</span>;
 }
 
 export function BranchChip({ name }: { name: string | null }) {
   const { t } = useTranslation("home");
   return (
-    <span className="num inline-flex h-[20px] max-w-[200px] items-center gap-1 rounded-[3px] border border-line-strong bg-surface-2 px-1.5 text-[11px]">
+    <span className="num inline-flex h-[20px] max-w-[200px] items-center gap-1 rounded-[var(--radius-sm)] border border-line-strong bg-surface-2 px-1.5 text-[11px]">
       <GitBranch size={11} className="shrink-0 text-faint" />
       <span className="truncate">{name ?? t("branch.unborn")}</span>
     </span>

@@ -59,7 +59,6 @@ export function RuleDialog({
     <Dialog
       open
       onClose={onClose}
-      kicker={t("custom.kicker")}
       title={rule ? t("custom.edit") : t("custom.new")}
       width={640}
       footer={

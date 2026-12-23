@@ -1,6 +1,5 @@
 {
   "title": "Queue",
-  "kicker": "System / Operations",
   "meta": "{{done}} of {{total}} done",
   "phase": {
     "idle": "Idle",
@@ -106,7 +105,6 @@
     "body": "{{done}} done · {{failed}} failed"
   },
   "confirm": {
-    "kicker": "Dry run",
     "title_one": "Review {{count}} operation",
     "title_other": "Review {{count}} operations",
     "word": "delete",

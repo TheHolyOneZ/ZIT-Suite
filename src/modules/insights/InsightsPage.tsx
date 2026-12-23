@@ -88,7 +88,6 @@ export function InsightsPage() {
   return (
     <div className="relative flex h-full flex-col">
       <PageHeader
-        kicker={t("kicker")}
         title={t("title")}
         meta={<span>{t("subtitle", { count: repos.length })}</span>}
         actions={
@@ -137,7 +136,7 @@ export function InsightsPage() {
 function Kpi({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
     <div className="border-r border-b border-line px-3 py-2.5">
-      <div className="annot !text-[9.5px]">{label}</div>
+      <div className="annot">{label}</div>
       <div className="num text-[20px] leading-tight">{value}</div>
       {sub && <div className="num text-[11px] text-faint">{sub}</div>}
     </div>
@@ -186,7 +185,7 @@ function Overview({ repos }: { repos: Repo[] }) {
         <Kpi label={t("kpi.archived")} value={formatNumber(repos.filter((r) => r.archived).length)} />
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
-        <ChartCard kicker={t("chart.distribution")} title={t("chart.languages")}>
+        <ChartCard title={t("chart.languages")}>
           <Bars
             data={langs.map((l) => ({
               ...l,
@@ -194,7 +193,7 @@ function Overview({ repos }: { repos: Repo[] }) {
             }))}
           />
         </ChartCard>
-        <ChartCard kicker={t("chart.health")} title={t("chart.lifecycle")}>
+        <ChartCard title={t("chart.lifecycle")}>
           <Bars
             data={HEALTH_ORDER.map((h) => ({
               key: h,
@@ -204,20 +203,20 @@ function Overview({ repos }: { repos: Repo[] }) {
             }))}
           />
         </ChartCard>
-        <ChartCard kicker={t("chart.history")} title={t("chart.created")}>
+        <ChartCard title={t("chart.created")}>
           <Columns data={perYear(repos)} />
         </ChartCard>
-        <ChartCard kicker={t("chart.activity")} title={t("chart.lastPush")}>
+        <ChartCard title={t("chart.lastPush")}>
           <Columns data={pushesPerMonth(repos, 24)} color="var(--info)" />
         </ChartCard>
-        <ChartCard kicker={t("chart.attention")} title={t("chart.topStarred")}>
+        <ChartCard title={t("chart.topStarred")}>
           <Bars
             data={topStarred.map((r) => ({ key: r.full_name, label: r.name, count: r.stargazers_count }))}
             onPick={(k) => openRepo(k, k.split("/")[1])}
             empty={t("noStars")}
           />
         </ChartCard>
-        <ChartCard kicker={t("chart.weight")} title={t("chart.biggest")}>
+        <ChartCard title={t("chart.biggest")}>
           <Bars
             data={biggest.map((r) => ({ key: r.full_name, label: r.name, count: r.size * 1024 }))}
             format={formatBytes}
@@ -225,7 +224,7 @@ function Overview({ repos }: { repos: Repo[] }) {
             onPick={(k) => openRepo(k, k.split("/")[1])}
           />
         </ChartCard>
-        <ChartCard kicker={t("chart.taxonomy")} title={t("chart.topics")} className="lg:col-span-2">
+        <ChartCard title={t("chart.topics")} className="lg:col-span-2">
           <Bars data={topics} color="var(--done)" empty={t("noTopics")} />
         </ChartCard>
       </div>
@@ -252,7 +251,7 @@ function Checks({ repos }: { repos: Repo[] }) {
   const clean = findings.filter((f) => !f.repos.length);
   return (
     <div className="mx-auto max-w-[1100px] space-y-3 p-4">
-      <Panel ticks className="flex flex-wrap items-center gap-4 p-4">
+      <Panel className="flex flex-wrap items-center gap-4 p-4">
         <div>
           <div className="annot">{t("checks.score")}</div>
           <div
@@ -573,7 +572,7 @@ function TrafficView({ repos }: { repos: Repo[] }) {
         <Panel className="overflow-hidden">
           <div className="grid grid-cols-[minmax(0,1fr)_96px_70px_70px_70px] gap-3 border-b border-line px-3 py-1.5">
             {["repo", "trend", "views", "visitors", "clones"].map((c, i) => (
-              <span key={c} className={cn("annot !text-[9.5px]", i > 1 && "text-right")}>
+              <span key={c} className={cn("annot", i > 1 && "text-right")}>
                 {t(`traffic.col.${c as "repo"}`)}
               </span>
             ))}
@@ -585,7 +584,7 @@ function TrafficView({ repos }: { repos: Repo[] }) {
             {!seen.length && <div className="px-3 py-3 text-[12px] text-faint">{t("traffic.none")}</div>}
           </div>
         </Panel>
-        <ChartCard kicker={t("traffic.from")} title={t("traffic.referrers")}>
+        <ChartCard title={t("traffic.referrers")}>
           <Bars data={referrers} color="var(--info)" empty={t("traffic.noReferrers")} />
         </ChartCard>
       </div>

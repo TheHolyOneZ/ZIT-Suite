@@ -1,7 +1,6 @@
 {
   "title": "Suche",
   "nav": "Suche",
-  "kicker": "Verwalten",
   "subtitle": "Ganz GitHub — Repositories, Code, Issues & Pull Requests, Commits, Personen. Enter drücken zum Suchen.",
   "placeholder": {
     "repos": "z. B. markdown editor language:rust",

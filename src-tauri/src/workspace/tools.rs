@@ -294,7 +294,7 @@ mod tests {
         let repo = git::init(t.s()).unwrap();
         t.write("a.txt", "one\ntwo\nthree\n");
         t.write("b.txt", "other\n");
-        git::commit(&repo, None, "init", &sig()).unwrap();
+        git::commit(&repo, git::Which::All, "init", &sig()).unwrap();
         t.write("a.txt", "one\nTWO\nthree\n");
         t.write("b.txt", "changed\n");
         let d = file_diff(&repo, "a.txt").unwrap();
@@ -311,16 +311,16 @@ mod tests {
         let t = Tmp::new("undo");
         let repo = git::init(t.s()).unwrap();
         t.write("a.txt", "1");
-        git::commit(&repo, None, "first", &sig()).unwrap();
+        git::commit(&repo, git::Which::All, "first", &sig()).unwrap();
         assert_eq!(undo_last(&repo).unwrap_err().code, "workspace.undo_first");
         t.write("a.txt", "2");
-        git::commit(&repo, None, "second", &sig()).unwrap();
+        git::commit(&repo, git::Which::All, "second", &sig()).unwrap();
         let undone = undo_last(&repo).unwrap();
         assert_eq!(undone.summary, "second");
         assert_eq!(t.read("a.txt"), "2");
         assert_eq!(git::changes(&repo).unwrap().len(), 1);
 
-        git::commit(&repo, None, "again", &sig()).unwrap();
+        git::commit(&repo, git::Which::All, "again", &sig()).unwrap();
         let head = git::head_commit(&repo).unwrap().id();
         repo.reference("refs/remotes/origin/main", head, true, "test").unwrap();
         assert_eq!(undo_last(&repo).unwrap_err().code, "workspace.undo_uploaded");
@@ -331,11 +331,11 @@ mod tests {
         let t = Tmp::new("undo-many");
         let repo = git::init(t.s()).unwrap();
         t.write("a.txt", "1");
-        let first = git::commit(&repo, None, "first", &sig()).unwrap();
+        let first = git::commit(&repo, git::Which::All, "first", &sig()).unwrap();
         t.write("a.txt", "2");
-        let second = git::commit(&repo, None, "second", &sig()).unwrap();
+        let second = git::commit(&repo, git::Which::All, "second", &sig()).unwrap();
         t.write("b.txt", "3");
-        git::commit(&repo, None, "third", &sig()).unwrap();
+        git::commit(&repo, git::Which::All, "third", &sig()).unwrap();
         let undone = undo_since(&repo, &second.sha).unwrap();
         assert_eq!(undone.iter().map(|c| c.summary.as_str()).collect::<Vec<_>>(), ["third", "second"]);
         assert_eq!(git::head_commit(&repo).unwrap().summary(), Some("first"));
@@ -347,7 +347,7 @@ mod tests {
         assert!(git::head_commit(&repo).is_none());
         assert_eq!(git::current_branch(&repo).unwrap().as_deref(), Some("main"));
         assert_eq!(git::changes(&repo).unwrap().len(), 2);
-        git::commit(&repo, None, "one clean version", &sig()).unwrap();
+        git::commit(&repo, git::Which::All, "one clean version", &sig()).unwrap();
         let h = git::history(&repo, 10, None).unwrap();
         assert_eq!(h.iter().map(|c| c.summary.as_str()).collect::<Vec<_>>(), ["one clean version"]);
 
@@ -361,7 +361,7 @@ mod tests {
         let t = Tmp::new("park");
         let mut repo = git::init(t.s()).unwrap();
         t.write("a.txt", "1");
-        git::commit(&repo, None, "first", &sig()).unwrap();
+        git::commit(&repo, git::Which::All, "first", &sig()).unwrap();
         assert_eq!(park(&mut repo, "x", &sig()).unwrap_err().code, "workspace.nothing_to_park");
         t.write("a.txt", "edited");
         t.write("new.txt", "n");
@@ -382,7 +382,7 @@ mod tests {
         let repo = git::init(t.s()).unwrap();
         t.write("a.txt", "base\n");
         t.write("b.txt", "base\n");
-        git::commit(&repo, None, "base", &sig()).unwrap();
+        git::commit(&repo, git::Which::All, "base", &sig()).unwrap();
         let base = git::head_commit(&repo).unwrap();
 
         let mut idx = repo.index().unwrap();
@@ -404,7 +404,7 @@ mod tests {
         i.write().unwrap();
         t.write("a.txt", "mine a\n");
         t.write("b.txt", "mine b\n");
-        git::commit(&repo, None, "mine", &sig()).unwrap();
+        git::commit(&repo, git::Which::All, "mine", &sig()).unwrap();
 
         let c = conflicts(&repo, "origin", "main").unwrap();
         assert_eq!(c.iter().map(|x| x.path.as_str()).collect::<Vec<_>>(), ["a.txt", "b.txt"]);

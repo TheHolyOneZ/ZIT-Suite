@@ -1,7 +1,6 @@
 {
   "title": "GitHub verbinden",
   "back": "Zurück",
-  "sheet": "Blatt 01 — Zugang",
   "addKicker": "Weiteres Konto hinzufügen",
   "kicker": "Anmelden",
   "subtitle": "Verbinde ein GitHub-Konto, um deine Repositories zu verwalten. Weitere Konten kannst du später hinzufügen.",
@@ -35,10 +34,5 @@
     "manage": "Manage",
     "ship": "Ship"
   },
-  "tagline": "Eine Werkbank für all deine Repositories — prüfen, aufräumen und gebündelt ausliefern, sicher.",
-  "titleBlock": {
-    "drawing": "Zeichnung",
-    "sheet": "Blatt",
-    "scale": "Maßstab"
-  }
+  "tagline": "Eine Werkbank für all deine Repositories — prüfen, aufräumen und gebündelt ausliefern, sicher."
 }

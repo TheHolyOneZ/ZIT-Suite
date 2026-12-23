@@ -1,6 +1,5 @@
 {
   "title": "Repositories",
-  "kicker": "Manage / Repositories",
   "meta": {
     "count": "{{shown}} von {{total}}",
     "synced": "synchronisiert {{when}}"
@@ -139,7 +138,6 @@
     "clear": "Auswahl aufheben"
   },
   "cleanup": {
-    "kicker": "Aufräum-Vorlagen",
     "title": "Portfolio aufräumen",
     "review_one": "{{count}} Repository prüfen",
     "review_other": "{{count}} Repositories prüfen",
@@ -164,7 +162,6 @@
     "picked": "{{count}} gewählt"
   },
   "export": {
-    "kicker": "Export",
     "title_one": "{{count}} Repository exportieren",
     "title_other": "{{count}} Repositories exportieren",
     "done_one": "{{count}} Datei geschrieben",
